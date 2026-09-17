@@ -12,22 +12,101 @@ class TrajectoryPredictor(Node):
     def __init__(self):
         super().__init__('trajectory_predictor')
 
+        # ---------------------------------------------------------
+        # ROS parameters
+        # ---------------------------------------------------------
+
+        self.declare_parameter(
+            'input_state_topic',
+            '/vehicle_1/state'
+        )
+
+        self.declare_parameter(
+            'output_trajectory_topic',
+            '/vehicle_1/predicted_trajectory'
+        )
+
+        self.declare_parameter(
+            'vehicle_name',
+            'vehicle_1'
+        )
+
+        self.declare_parameter(
+            'prediction_horizon',
+            3.0
+        )
+
+        self.declare_parameter(
+            'prediction_step',
+            0.5
+        )
+
+        self.input_state_topic = (
+            self.get_parameter('input_state_topic')
+            .get_parameter_value()
+            .string_value
+        )
+
+        self.output_trajectory_topic = (
+            self.get_parameter('output_trajectory_topic')
+            .get_parameter_value()
+            .string_value
+        )
+
+        self.vehicle_name = (
+            self.get_parameter('vehicle_name')
+            .get_parameter_value()
+            .string_value
+        )
+
+        self.prediction_horizon = (
+            self.get_parameter('prediction_horizon')
+            .get_parameter_value()
+            .double_value
+        )
+
+        self.prediction_step = (
+            self.get_parameter('prediction_step')
+            .get_parameter_value()
+            .double_value
+        )
+
+        # ---------------------------------------------------------
+        # Subscriber and publisher
+        # ---------------------------------------------------------
+
         self.subscription = self.create_subscription(
             VehicleState,
-            '/vehicle_state',
+            self.input_state_topic,
             self.vehicle_state_callback,
             10
         )
 
         self.publisher = self.create_publisher(
             PredictedTrajectory,
-            '/predicted_trajectory',
+            self.output_trajectory_topic,
             10
         )
 
-        # Prediction settings
-        self.prediction_horizon = 3.0
-        self.prediction_step = 0.5
+        self.get_logger().info(
+            f'{self.vehicle_name} trajectory predictor started'
+        )
+
+        self.get_logger().info(
+            f'Input topic: {self.input_state_topic}'
+        )
+
+        self.get_logger().info(
+            f'Output topic: {self.output_trajectory_topic}'
+        )
+
+        self.get_logger().info(
+            f'Prediction horizon: {self.prediction_horizon:.1f} s'
+        )
+
+        self.get_logger().info(
+            f'Prediction step: {self.prediction_step:.1f} s'
+        )
 
     def vehicle_state_callback(self, msg):
 
@@ -45,7 +124,7 @@ class TrajectoryPredictor(Node):
 
         tau = self.prediction_step
 
-        while tau <= self.prediction_horizon:
+        while tau <= self.prediction_horizon + 1e-9:
 
             point = Point()
 
@@ -61,10 +140,10 @@ class TrajectoryPredictor(Node):
         self.publisher.publish(prediction_msg)
 
         self.get_logger().info(
-            f'Published {len(prediction_msg.points)} predicted points | '
-            f'Horizon={self.prediction_horizon:.1f} s | '
-            f'Current x={x:.2f} m | '
-            f'vx={vx:.2f} m/s'
+            f'{self.vehicle_name} | '
+            f'Published {len(prediction_msg.points)} points | '
+            f'Position=({x:.2f}, {y:.2f}, {z:.2f}) | '
+            f'Velocity=({vx:.2f}, {vy:.2f}, {vz:.2f})'
         )
 
 
