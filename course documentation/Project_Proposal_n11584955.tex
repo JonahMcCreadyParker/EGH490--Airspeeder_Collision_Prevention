@@ -1,0 +1,1250 @@
+% ============================================================
+% EGH490-1 PROJECT PROPOSAL
+% Compile using: pdflatex -> bibtex -> pdflatex -> pdflatex
+% ============================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Page, type and spacing ----------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[scaled=0.95]{helvet} % portable Calibri-compatible fallback
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Calibri}{\setsansfont{Calibri}}{\setsansfont{Nimbus Sans}}
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+\usepackage{setspace}
+\setstretch{1.15}
+
+% ---------- Figures, tables and mathematics ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{placeins}
+\usepackage{pgfgantt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+
+% ---------- Author--date references (QUT APA-compatible presentation) ----------
+\usepackage[round,authoryear]{natbib}
+\setlength{\bibsep}{0.45em}
+\setlength{\bibhang}{1.27cm}
+
+% ---------- Links and cross-references ----------
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ============================================================
+% DOCUMENT INFORMATION
+% ============================================================
+\newcommand{\projecttitle}{Predictive Pilot Assistance for Enhanced Safety in Airspeeder Racing}
+\newcommand{\projectsubtitle}{EGH490-1 Project Proposal: Scope of Work}
+\newcommand{\studentname}{Jonah McCready-Parker}
+\newcommand{\studentid}{n11584955}
+\newcommand{\supervisorname}{Felipe Gonzalez}
+\newcommand{\secondsupervisor}{Julian Galvez Serna}
+\newcommand{\submissiondate}{9 September 2026}
+\newcommand{\documentversion}{2.0}
+
+% ============================================================
+% STYLE
+% ============================================================
+\definecolor{QUTBlue}{RGB}{35,93,130}
+\definecolor{LightBlue}{RGB}{224,235,244}
+\definecolor{LightGrey}{RGB}{239,239,239}
+\definecolor{MediumGrey}{RGB}{210,210,210}
+\definecolor{DarkGreen}{RGB}{34,109,74}
+\definecolor{Amber}{RGB}{184,116,18}
+\definecolor{WarnRed}{RGB}{165,45,45}
+
+\definecolor{RiskLow}{HTML}{C6E0B4}
+\definecolor{RiskMedium}{HTML}{FFE699}
+\definecolor{RiskHigh}{HTML}{F4B183}
+\definecolor{RiskExtreme}{HTML}{C00000}
+
+\newcommand{\RiskLowCell}{\cellcolor{RiskLow}{\color{black}\textbf{LOW}}}
+\newcommand{\RiskMediumCell}{\cellcolor{RiskMedium}{\color{black}\textbf{MEDIUM}}}
+\newcommand{\RiskHighCell}{\cellcolor{RiskHigh}{\color{black}\textbf{HIGH}}}
+\newcommand{\RiskExtremeCell}{\cellcolor{RiskExtreme}{\color{white}\textbf{EXTREME}}}
+
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=QUTBlue,
+  citecolor=QUTBlue,
+  urlcolor=QUTBlue,
+  pdftitle={\projecttitle},
+  pdfauthor={\studentname}
+}
+
+\titleformat{\section}{\Large\bfseries\color{QUTBlue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{QUTBlue}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.25em}{0.55em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{Faculty of Engineering}}
+\fancyhead[R]{\small\projectsubtitle}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{26pt}
+
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\setlength{\emergencystretch}{1em}
+\setlist[itemize]{leftmargin=1.65em,itemsep=0.12em,topsep=0.2em}
+\setlist[enumerate]{leftmargin=1.9em,itemsep=0.12em,topsep=0.2em}
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\riskstate}[1]{\textbf{#1}}
+\newcommand{\researchq}[1]{\textbf{RQ#1}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% ============================================================
+% COVER
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{flushright}
+  {\large\textbf{Faculty of Engineering}}\\[0.2cm]
+  {\large\color{QUTBlue}\projectsubtitle}
+\end{flushright}
+\vspace{0.3cm}\hrule
+\vspace{1.0cm}
+{\Huge\bfseries\color{QUTBlue}Project:\par}
+{\Huge\color{QUTBlue}\projecttitle\par}
+\vspace{0.6cm}
+{\Large\bfseries Project Proposal\par}
+% \vspace{0.0cm}
+{\large Human-piloted eVTOL collision-risk prediction and advisory research\par}
+\vspace{0.6cm}
+% \vfill
+% \begin{flushright}
+\begin{tabular}{@{}ll@{}}
+\textbf{Unit:} & EGH490-1 Research Project 1\\
+\textbf{Assessment:} & A1 -- Project Proposal\\
+\textbf{Date:} & \submissiondate\\
+\textbf{Student Engineer:} & \studentname\\
+\textbf{Student ID:} & \studentid\\
+\textbf{Supervisor:} & \supervisorname\\
+\textbf{Additional Supervisor:} & \secondsupervisor
+\end{tabular}
+% \end{flushright}
+% \vspace{0.9cm}\hrule
+
+% ============================================================
+% DOCUMENT CONTROL AND CONTENTS
+% ============================================================
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+\begin{table}[H]
+\caption{Document revision history.}
+\centering
+\begin{tabularx}{\textwidth}{L{1.25cm}L{2.2cm}L{3.2cm}Y}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Changes / comments}\\
+\midrule
+1.0 & 23 August 2026 & \studentname & Initial proposal framework.\\
+\rowcolor{LightGrey}
+2.0 & 3 September 2026 & \studentname & Completed scope, literature review, methodology, traceability, management plan, original diagrams and appendices.\\
+3.0 & 5 September 2026 & \studentname & Added Ethics section, formatting changes, integrating supervisor feedback.\\
+\rowcolor{LightGrey}
+4.0 & 6 September 2026 & \studentname & Updated used acronyms, risk-related sections, ConOps design.\\
+5.0 & 9 September 2026 & \studentname & Updated system architecture, utilized resources and ConOps design.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+
+
+\tableofcontents
+
+\clearpage
+\listoffigures
+\vspace{-0.5cm}
+\listoftables
+
+\section*{Acronyms}
+\addcontentsline{toc}{section}{Acronyms}
+\begin{tabularx}{\textwidth}{L{2.8cm}Y L{2.8cm}Y}
+
+\textbf{2D} 
+& Two-dimensional 
+& \textbf{ADS-B} 
+& Automatic dependent surveillance--broadcast
+\\
+
+\textbf{CA} 
+& Constant acceleration 
+& \textbf{CBF} 
+& Control barrier function
+\\
+
+\textbf{ConOps} 
+& Concept of operations 
+& \textbf{CPA} 
+& Closest point of approach
+\\
+
+\textbf{CPU} 
+& Central processing unit 
+& \textbf{CT} 
+& Coordinated turn
+\\
+
+\textbf{CV} 
+& Constant velocity 
+& \textbf{EDF} 
+& Euclidean distance field
+\\
+
+\textbf{eVTOL} 
+& Electric vertical take-off and landing 
+& \textbf{FaSTrack} 
+& Fast and Safe Tracking
+\\
+
+\textbf{GPU} 
+& Graphics processing unit 
+& \textbf{HMI} 
+& Human--machine interface
+\\
+
+\textbf{ID} 
+& Identifier 
+& \textbf{IMM} 
+& Interacting multiple model
+\\
+
+\textbf{L/C} 
+& Likelihood/consequence rating 
+& \textbf{MAE} 
+& Mean absolute error
+\\
+
+\textbf{MAV} 
+& Micro aerial vehicle 
+& \textbf{MPC} 
+& Model predictive control
+\\
+
+\textbf{P95} 
+& 95th percentile 
+& \textbf{PDF} 
+& Portable Document Format
+\\
+
+\textbf{QGEA} 
+& Queensland Government Enterprise Architecture 
+& \textbf{QUT} 
+& Queensland University of Technology
+\\
+
+\textbf{RGB-D} 
+& Red--green--blue with depth 
+& \textbf{RMSE} 
+& Root-mean-square error
+\\
+
+\textbf{RQ} 
+& Research question 
+& \textbf{RRT} 
+& Rapidly-exploring random tree
+\\
+
+\textbf{TEB} 
+& Tracking-error bound 
+& \textbf{TCPA} 
+& Time to closest point of approach
+\\
+
+\textbf{UAS} 
+& Unmanned aircraft system 
+& \textbf{UAV} 
+& Unmanned aerial vehicle
+\\
+
+\end{tabularx}
+
+\clearpage
+\pagenumbering{arabic}
+\setstretch{1.19}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% ============================================================
+% 1. GENERAL OBJECTIVE
+% ============================================================
+\section{General Objective}
+
+During an eVTOL race, aircraft can approach one another quickly while turning or accelerating. Current separation may therefore give little warning of a developing collision. This project will use time-stamped vehicle states to predict motion over the next few seconds, identify possible path conflicts and warn the pilot. The system will provide advice only; the pilot will retain full control.
+
+The standalone prototype will contain four parts: (1) a configurable multi-vehicle simulator; (2) short-horizon trajectory prediction; (3) a dynamic collision-risk or safety-envelope model; and (4) graded pilot-warning logic. Testing will define its performance limits rather than claim operational airworthiness. The design will use states that a simulator or vehicle interface could reasonably provide, but must remain testable without proprietary Airspeeder software, telemetry or verified vehicle specifications.
+
+The overarching research question is:
+
+\begin{quote}\small\raggedright
+\textbf{Can a short-horizon trajectory prediction and dynamic safety-envelope system provide timely, pilot-preserving collision-risk warnings for human-piloted eVTOL racing vehicles, and what are its performance boundaries for real-time implementation?}
+\end{quote}
+
+This overarching question is divided into four questions that follow the system's processing sequence:
+
+\begin{description}[leftmargin=12mm,style=nextline,itemsep=0.25em]
+\item[\researchq{1} -- Trajectory prediction] What short-horizon trajectory prediction method provides the most accurate future-position estimates for high-speed manoeuvring eVTOL racing vehicles using available onboard state data?
+\item[\researchq{2} -- Dynamic collision risk] What dynamic safety-envelope parameterisation best represents predicted collision risk between two eVTOL racing vehicles under varying relative position, speed and heading conditions?
+\item[\researchq{3} -- Warning logic] What collision-risk thresholds and trigger criteria provide sufficient warning lead time for an imminent conflict while minimising unnecessary warnings and preserving pilot control authority?
+\item[\researchq{4} -- Real-time feasibility] Can the complete trajectory-prediction, dynamic safety-envelope and warning pipeline meet the latency and update-rate requirements for real-time Airspeeder eVTOL racing applications?
+\end{description}
+
+\researchq{1} predicts trajectories for \researchq{2}, whose risk estimates inform \researchq{3}; \researchq{4} tests the complete processing chain. The project will simulate two-vehicle encounters involving straight flight, acceleration, turns and combined manoeuvres, comparing algorithms quantitatively through repeated controlled tests and computational performance measurements.Human-in-the-loop evaluation remains a stretch objective, requiring supervisor approval, suitable facilities, participant access and completion of any required ethics process.
+
+Figure~\ref{fig:architecture} shows the prototype's simplified system architecture and general scope. If available, Airspeeder data and information can replace or supplement the configurable and simulation interfaces without changing the research process.
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\setstretch{1}
+
+\definecolor{ArchControl}{HTML}{267348}
+\definecolor{ArchData}{HTML}{176C9F}
+\definecolor{ArchCompute}{HTML}{927011}
+\definecolor{ArchAdvisory}{HTML}{7343A3}
+\definecolor{ArchPower}{HTML}{B96310}
+\definecolor{ArchSafety}{HTML}{AE4050}
+\definecolor{ArchBorder}{HTML}{BAC7D2}
+
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{8.5}{10.5}\selectfont,
+  box/.style={
+    draw,rounded corners=3pt,align=center,
+    text width=2.6cm,minimum height=1.15cm,
+    inner sep=2mm,outer sep=0pt,line width=0.7pt,
+    execute at begin node={\hyphenpenalty=10000}
+  },
+  controlbox/.style={box,draw=ArchControl,fill=ArchControl!7},
+  databox/.style={box,draw=ArchData,fill=ArchData!7},
+  computebox/.style={box,draw=ArchCompute,fill=ArchCompute!8},
+  advisorybox/.style={box,draw=ArchAdvisory,fill=ArchAdvisory!7},
+  powerbox/.style={box,draw=ArchPower,fill=ArchPower!7},
+  safetybox/.style={box,draw=ArchSafety,fill=ArchSafety!7},
+  panel/.style={draw=ArchBorder,rounded corners=4pt},
+  flow/.style={-{Latex[length=2mm]},line width=0.9pt,
+    rounded corners=2pt},
+  control/.style={flow,draw=ArchControl},
+  data/.style={flow,draw=ArchData,dashed},
+  advisory/.style={flow,draw=ArchAdvisory,densely dotted},
+  power/.style={flow,draw=ArchPower,line width=1.2pt},
+  safety/.style={flow,draw=ArchSafety,dash dot},
+  edge/.style={font=\sffamily\fontsize{7.5}{9}\selectfont,
+    align=center,inner sep=1pt},
+  heading/.style={anchor=west,font=\sffamily\bfseries
+    \fontsize{9}{11}\selectfont},
+  note/.style={font=\sffamily\fontsize{7.5}{9.5}\selectfont,
+    align=left,inner sep=0pt}
+]
+
+% A: flight control, sensing and pilot assistance.
+\draw[panel] (0,0) rectangle (16,-11.30);
+\node[heading] at (0.25,-0.30)
+  {A \quad FLIGHT CONTROL AND PILOT ASSISTANCE};
+
+\node[controlbox,text width=2.5cm] (pilot) at (1.8,-1.75)
+  {\textbf{Pilot controls}\\Input interface / Radio comms};
+\node[controlbox] (fc) at (6.1,-1.75)
+  {\textbf{Flight controller}\\State estimation\\and stabilisation};
+\node[powerbox,text width=2.2cm] (esc) at (10.5,-1.75)
+  {\textbf{ESC bank}\\Motor drives};
+\node[powerbox] (motors) at (14,-1.75)
+  {\textbf{Motors / propulsors}\\Configuration TBD};
+
+\draw[control] (pilot.east) --
+  node[edge,above=1.5mm]{Input} (fc.west);
+\draw[control] (fc.east) --
+  node[edge,above=1.5mm]{Control} (esc.west);
+\draw[power] (esc.east) -- (motors.west);
+
+\node[databox] (sensors) at (2,-3.70)
+  {\textbf{Sensing suite}\\Navigation sensors\\Types TBD};
+\draw[data] (sensors.north) -- (2,-2.75) --
+  node[edge,above=1mm]{Sensor data}
+  (5.5,-2.75) -- ([xshift=-6mm]fc.south);
+
+\node[box,draw=ArchBorder,dashed] (traffic) at (2,-5.60)
+  {\textbf{External traffic source}\\Availability TBD};
+\node[databox] (comms) at (2,-7.70)
+  {\textbf{Communications}\\Timestamped\\traffic data};
+\draw[data] (traffic.south) --
+  node[edge,right=1mm]{Traffic link} (comms.north);
+
+% SoC software stages are arranged vertically for a portrait page.
+\draw[draw=ArchCompute,dashed,rounded corners=4pt]
+  (5.4,-4.70) rectangle (10.7,-10.50);
+
+\node[computebox,text width=3.6cm] (prediction) at (8,-5.65)
+  {\textbf{Trajectory prediction}\\Ownship and traffic};
+\node[computebox,text width=3.6cm] (risk) at (8,-7.40)
+  {\textbf{Collision risk}\\Distance, CPA/TCPA\\Dynamic safety envelope};
+\node[advisorybox,text width=3.6cm] (warning) at (8,-9.15)
+  {\textbf{Warning logic}\\Normal / Caution / Warning\\
+   Thresholds and hysteresis};
+
+\node[note,align=center,text width=4.9cm] at (8.05,-10.18)
+  {\textbf{Onboard SoC:} research software};
+
+% Separate input routes avoid crossings.
+\draw[data] ([xshift=7mm]fc.south) --
+  node[edge,right=1.5mm]{Ownship state\\Read-only}
+  (6.8,-4.10) -- (8,-4.10) -- (prediction.north);
+\draw[data] (comms.east) -- (4.4,-7.70)
+  -- node[edge,left=1mm]{Traffic\\states} (4.4,-5.65)
+  -- (prediction.west);
+\draw[data] (prediction.south) -- (risk.north);
+\draw[data] (risk.south) -- (warning.north);
+
+\node[databox] (logger) at (14,-6.70)
+  {\textbf{Logger / storage}\\States, risk and timing};
+\draw[data] (10.7,-6.70) --
+  node[edge,above=1.5mm]{Logs} (logger.west);
+
+\node[advisorybox] (hmi) at (14,-9.15)
+  {\textbf{Pilot warning interface}\\Visual / aural output};
+\draw[advisory] (warning.east) --
+  node[edge,above=1.5mm]{Advisory} (hmi.west);
+
+% The advisory returns to the pilot along the outside edge.
+% There is no advisory command path to the flight controller.
+\draw[advisory] (hmi.east) -- (15.8,-9.15)
+  -- (15.8,-0.80) --
+  node[edge,above=1mm,text=ArchAdvisory]{Pilot receives advisory}
+  (1.8,-0.80) -- (pilot.north);
+
+\node[note,anchor=west,text width=15.3cm] at (0.35,-10.90)
+  {\textbf{Pilot authority:} The SoC provides advice only;
+   the pilot retains control. Hardware and interfaces remain unconfirmed.};
+
+% B: the same hardware, viewed as a power network.
+\draw[panel] (0,-11.70) rectangle (16,-18.30);
+\node[heading] at (0.25,-12.05)
+  {B \quad POWER DISTRIBUTION AND PROTECTION};
+
+\node[powerbox] (battery) at (2,-13.05)
+  {\textbf{Onboard battery}\\Energy source};
+\node[powerbox,text width=3.2cm] (distribution) at (7.5,-13.05)
+  {\textbf{Power distribution}\\Protection / isolation};
+\node[powerbox,text width=3.6cm] (propulsion) at (13.5,-13.05)
+  {\textbf{Propulsion loads}\\ESCs and motors\\Same hardware as A};
+
+\draw[power] (battery.east) --
+  node[edge,above=1.5mm]{Battery power} (distribution.west);
+\draw[power] (distribution.east) --
+  node[edge,above=1.5mm]{Supply} (propulsion.west);
+
+\node[safetybox] (bms) at (2,-15.15)
+  {\textbf{BMS / safety monitor}\\Implementation TBD};
+\node[powerbox,text width=3.2cm] (dcdc) at (7.5,-15.15)
+  {\textbf{DC--DC regulation}\\Avionics supply};
+\node[powerbox,text width=3.8cm] (loads) at (13.5,-15.15)
+  {\textbf{Avionics loads}\\Flight controller, sensors,\\
+   SoC, communications,\\warning interface, logger\\
+   and safety electronics};
+
+\draw[data] (battery.south) --
+  node[edge,left=1mm]{Health} (bms.north);
+\draw[power] ([xshift=7mm]distribution.south) --
+  node[edge,right=1mm]{DC supply} ([xshift=7mm]dcdc.north);
+\draw[power] (dcdc.east) --
+  node[edge,above=1.5mm]{Regulated} (loads.west);
+
+% Protection uses its own routing lane, away from the power path.
+\draw[safety] (bms.east) -- (4.4,-15.15) -- (4.4,-14.00)
+  -- node[edge,below=1mm]{Protection} (6.8,-14.00)
+  -- ([xshift=-7mm]distribution.south);
+
+\node[safetybox] (safetyinput) at (2,-17.20)
+  {\textbf{Independent safety input}\\Source / policy TBD};
+\draw[safety] (safetyinput.north) --
+  node[edge,left=1mm]{Safety input} (bms.south);
+
+\node[note,anchor=west,text width=9.5cm] at (5.5,-17.20)
+  {Repeated component names refer to the same hardware.\\
+   Protection functions are separate from the warning SoC.\\
+   Detailed wiring, power returns and safety policies are not specified.};
+
+% Colour and line-style legend.
+\draw[control] (0.2,-18.85) -- (0.9,-18.85);
+\node[edge,anchor=west] at (1.0,-18.85) {Control commands};
+\draw[data] (5.6,-18.85) -- (6.3,-18.85);
+\node[edge,anchor=west] at (6.4,-18.85) {State / log data};
+\draw[advisory] (11.0,-18.85) -- (11.7,-18.85);
+\node[edge,anchor=west] at (11.8,-18.85) {Pilot advisory};
+\draw[power] (0.2,-19.40) -- (0.9,-19.40);
+\node[edge,anchor=west] at (1.0,-19.40) {Electrical power};
+\draw[safety] (5.6,-19.40) -- (6.3,-19.40);
+\node[edge,anchor=west] at (6.4,-19.40) {Protection / safety};
+
+\end{tikzpicture}%
+}
+\endgroup
+\caption{Proposed system architecture (original artwork). Hardware and interfaces are conceptual.}
+\label{fig:architecture}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% ============================================================
+% 2. LITERATURE IMPACT
+% ============================================================
+\section{Key Findings from the Literature -- Impact on Project Design}
+
+Collision avoidance involves sensing, detection and resolution \citep{rezaee2024review}. This project predicts and assesses risk, while the pilot chooses the response. QuickNav is interpretable, but its assumptions of known obstacles, fixed boundaries and constant motion do not reflect two-aircraft racing \citep{debnath2023quicknav}.
+
+Prediction accuracy varies with motion and data quality. Pose and wind improved fixed-wing manoeuvre prediction, although attitude noise sometimes favoured a simpler position model \citep{kang2020path}. In matched simulation, a dynamics-informed method achieved about 0.1~m error at 4~s, compared with 2~m for a curve fit and over 10~m for polynomial and neural methods, but lacked representative flight validation \citep{ma2024dynamic}. A CV--CT IMM also outperformed CV across three ADS-B tracks, whereas adding CA reduced performance \citep{yunita2020imm}. \researchq{1} will compare CV, CA and a manoeuvre-aware method under common conditions, accepting complexity only for repeatable accuracy gains.
+
+Risk depends on predicted separation, CPA/TCPA, relative motion and uncertainty. Navigation uncertainty can alter otherwise identical route risks \citep{bijjahalli2022risk}, while dynamic envelopes, tracking-error bounds and safe sets provide alternative considerations \citep{lyu2016envelope,chen2021fastrack,harms2025ccbf}. Because existing results cover conventional or lower-speed operations, \researchq{2} will compare separation and CPA/TCPA criteria, then test heading and uncertainty margins.
+
+Warnings must balance lead time and unnecessary alerts. An integrated display increased correct traffic judgements from 145 to 166 and reduced errors from 34 to 6 in a ten-participant study \citep{peukert2024awareness}. Conflicts were rarely resolved with less than 15~s before loss of well clear \citep{santiago2015wellclear}, while guidance bands produced 359 compliant responses from 365 events and preserved directional choice \citep{monk2018wellclear}. As these results do not define racing thresholds, \researchq{3} will measure lead time, missed conflicts, unnecessary warnings and state stability using simulation-calibrated thresholds and hysteresis.
+
+Runtime evidence covers different processing stages. Collision checking and trajectory generation took $25.4\pm15$~ms on a Jetson TX2 \citep{lu2021robust}; another system ran mapping at 10~Hz and filtering and control at 100~Hz \citep{harms2025ccbf}. FaSTrack shifts reachable-set analysis offline, but online cost remains planner-dependent \citep{chen2021fastrack}. As total prediction--risk--warning latency remains unknown, \researchq{4} will report stage timing, mean, 95th-percentile and worst-case execution time, update rate, input-state age and missed deadlines.
+
+Table~\ref{tab:evidence-decisions} summarises the project decisions. Appendix~\ref{app:literature} provides the full review.
+
+\begin{table}[H]
+\caption{Literature evidence translated into project decisions.}
+\label{tab:evidence-decisions}
+\centering\small
+\begin{tabularx}{\textwidth}{L{2.7cm}Y Y L{1.1cm}}
+\toprule
+\textbf{Evidence} & \textbf{Uncertainty} & \textbf{Project decision} & \textbf{RQ}\\
+\midrule
+Prediction methods & Performance varies with motion, noise and tuning. & Compare simple and manoeuvre-aware models consistently. & 1\\
+\rowcolor{LightGrey}
+Dynamic collision risk & Existing thresholds cover other conditions. & Test separation, CPA/TCPA, heading and uncertainty. & 2\\
+Pilot warnings & Racing response times remain unknown. & Measure lead time, missed conflicts and unnecessary warnings. & 3\\
+\rowcolor{LightGrey}
+Runtime results & Studies measure different stages and hardware. & Measure full-chain timing on one platform. & 4\\
+Integrated evidence & Evidence is separate and generally lower-speed. & Build a repeatable prototype and define its limits. & 1--4\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% ============================================================
+% 3. STAKEHOLDERS AND RESOURCES
+% ============================================================
+\section{Stakeholders \& Resources}
+
+The core project can be completed with confirmed resources; industry access may improve realism but is not required. Table~\ref{tab:stakeholders} lists stakeholder roles, while Table~\ref{tab:resources} separates confirmed and conditional resources.
+
+\begin{table}[H]
+\caption{Project stakeholders.}
+\label{tab:stakeholders}
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.3cm}Y}
+\toprule
+\textbf{Stakeholder} & \textbf{Role / responsibility}\\
+\midrule
+\studentname & Leads the scope, software, simulation, experiments, analysis, records and assessed work.\\
+\rowcolor{LightGrey}
+Supervisor/s & Provides technical domain feedback, approves scope, reviews progress, available Airspeeder context and oversees research quality.\\
+Airspeeder / Alauda Aeronautics & May provide context, interface details, data or simulator access. Core milestones do not depend on this access.\\
+\rowcolor{LightGrey}
+QUT EGH490 teaching team & Defines assessment requirements, manages milestones and guides academic processes.\\
+Potential study participants & May join an approved stretch study with consent and any required ethics clearance.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Confirmed baseline and conditional project resources.}
+\label{tab:resources}
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}L{2.1cm}Y}
+\toprule
+\textbf{Resource} & \textbf{Status} & \textbf{Purpose}\\
+\midrule
+ROS~2 and Gazebo & Available / baseline & Gazebo will simulate multi-vehicle race encounters, while ROS~2 will exchange timestamped states between the simulator, prediction, risk-assessment and warning components.\\
+\rowcolor{LightGrey}
+Linux and VMware & Available & Provides a consistent Linux virtual-machine environment for installing, isolating and running ROS~2, Gazebo and supporting software.\\
+Configurable scenario code & Project-developed & Defines repeatable two-vehicle scenarios, vehicle parameters, disturbances and ground-truth trajectories.\\
+\rowcolor{LightGrey}
+Python environment & Available & Supports algorithm development, batch testing, data logging, analysis and visualisation.\\
+GitHub repository and backed-up storage & Available & Provides version control for source code, configurations and documentation while preserving change history and supporting repeatable development.\\
+\rowcolor{LightGrey}
+QUT computing and Library & Available & Provides development hardware, software access and scholarly literature.\\
+Airspeeder simulator / telemetry & Conditional & Would improve realism, test interface assumptions and support retesting with representative vehicle data.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% ============================================================
+% 4. PROJECT METHODOLOGY
+% ============================================================
+\section{Project Methodology}
+
+The project will use short, verification-led cycles. Each stage must pass a defined check, establishing an end-to-end baseline before optional predictors, uncertainty models or HMI evaluation. Figure~\ref{fig:methodology} shows this process.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  methodblock/.style={draw,rounded corners,align=center,text width=3.15cm,minimum height=0.95cm,fill=LightBlue},
+  output/.style={draw,align=center,text width=3.15cm,minimum height=0.95cm,fill=white},
+  arrow/.style={-{Latex[length=2.4mm]},thick,QUTBlue}
+]
+\node[methodblock] (s1) {1. Requirements\\and scenarios};
+\node[methodblock,right=0.55cm of s1] (s2) {2. Configurable\\simulation};
+\node[methodblock,right=0.55cm of s2] (s3) {3. Prediction\\comparison (RQ1)};
+\node[methodblock,below=0.65cm of s3] (s4) {4. Dynamic risk\\model (RQ2)};
+\node[methodblock,left=0.55cm of s4] (s5) {5. Warning logic\\(RQ3)};
+\node[methodblock,left=0.55cm of s5] (s6) {6. Integration and\\timing (RQ4)};
+\draw[arrow] (s1)--(s2);
+\draw[arrow] (s2)--(s3);
+\draw[arrow] (s3)--(s4);
+\draw[arrow] (s4)--(s5);
+\draw[arrow] (s5)--(s6);
+\draw[arrow] (s6.west) -- ++(-0.45,0) |- (s1.west);
+\node[output,below=0.6cm of s5] (out) {7. Integrated validation,\\sensitivity and reporting};
+\draw[arrow] (s6.south) |- (out.west);
+\draw[arrow] (s5)--(out);
+\draw[arrow] (s4.south) |- (out.east);
+\end{tikzpicture}
+}
+\caption{Verification-led project methodology and iteration loop (original artwork).}
+\label{fig:methodology}
+\end{figure}
+
+
+
+
+
+
+
+
+\subsection*{Environment and experimental design}
+
+The simulator will vary maximum speed, acceleration, deceleration, turn rate, heading, vehicle dimensions, response rate and sampling rate. For at least two vehicles, it will output timestamped position $(x,y,z)$, velocity, acceleration and heading, with exact ground-truth paths. Scenarios include convergence, head-on flight, crossing, overtaking, sustained turns, speed and heading changes, and combined manoeuvres. Configuration files and fixed seeds ensure repeatability; sensitivity tests will separately add noise, delay, dropped samples and parameter errors.
+
+\subsection*{RQ1: trajectory-prediction experiment}
+
+CV and CA will be compared with at least one CT, pose/dynamics-informed or IMM method when its required states are available. All methods will use identical observations and horizons of 0.5, 1.0, 1.5 and 2.0~s. Manoeuvre-grouped results will report position RMSE, mean absolute, maximum and 95th-percentile error, error growth, processing time and required states. Evaluation runs will be excluded from tuning. Selection may vary by horizon or manoeuvre if no method dominates.
+
+\subsection*{RQ2: collision-risk and envelope experiment}
+
+Predictions will provide relative position and velocity, minimum separation, CPA, TCPA, heading and uncertainty. Testing will progress from fixed separation to distance--time, heading-aware and uncertainty-inflated envelopes based on measured prediction error. True vehicle-volume intersection will provide independent collision labels, while critical-clearance labels remain sensitivity parameters. Evaluation will use confusion matrices, missed-conflict and unnecessary-positive rates, boundary-entry time and sensitivity analysis. Thresholds remain configurable rather than verified Airspeeder requirements.
+
+\subsection*{RQ3: warning-logic experiment}
+
+The advisory will use \riskstate{Normal}, \riskstate{Caution} and \riskstate{Warning}. Sweeps will vary entry thresholds, persistence and hysteresis, measuring lead time, missed conflicts, unnecessary warnings, duration, frequency, repeated state changes and sensitivity to noise or delay. Without validated racing pilot-response times, results will present lead-time distributions and trade-offs rather than declare a sufficient threshold. The output may show risk and a lower-risk region but will not command flight controls. Pilot-performance claims require separate human-in-the-loop testing.
+
+\subsection*{RQ4 and integrated validation}
+
+The complete chain will run across all scenarios and, where practical, increasing traffic. Monotonic timestamps will measure prediction, risk assessment, warning classification and integration overhead. Tests will report mean, 95th-percentile and worst-case processing time, jitter, missed deadlines, update rate, processor and memory use, system configuration and input-state age. Analysis will identify which horizons, scenario complexities and traffic levels meet the accuracy, warning and processing criteria. Without an authorised Airspeeder timing requirement, \researchq{4} will report the measured performance boundary.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% ============================================================
+% 5. DELIVERABLES
+% ============================================================
+\section{Deliverables}
+
+Assessed work includes the literature review, this proposal, weekly records, the EGH490-1 progress report and presentation, and the EGH490-2 final report and oral defence. Table~\ref{tab:technical-deliverables} lists the technical outputs and their acceptance evidence.
+
+\begin{table}[H]
+\caption{Technical project deliverables and acceptance evidence.}
+\label{tab:technical-deliverables}
+\centering\small
+\begin{tabularx}{\textwidth}{C{0.7cm}L{3.2cm}Y L{1.2cm}}
+\toprule
+\textbf{ID} & \textbf{Deliverable} & \textbf{How acceptance will be shown} & \textbf{RQ}\\
+\midrule
+D1 & Requirements, ConOps and architecture & Versioned system boundary, inputs, outputs, assumptions and traceability. & All\\
+\rowcolor{LightGrey}
+D2 & Simulation and scenario suite & Repeatable, timestamped ground truth for two or more vehicles in every core encounter. & All\\
+D3 & Predictor benchmark & Common-horizon results for CV, CA and a manoeuvre-aware method, including worst-case error and processing time. & 1\\
+\rowcolor{LightGrey}
+D4 & Dynamic-risk model & Envelope comparison using labelled conflicts and sensitivity tests. & 2\\
+D5 & Advisory logic & Normal/Caution/Warning implementation with lead-time, missed-warning, unnecessary-warning and stability results. & 3\\
+\rowcolor{LightGrey}
+D6 & Integrated prototype & Executable state-to-advisory system with stage timing and documented test hardware. & 4\\
+D7 & Reproducibility package & Source code, configurations, seeds, data schema, test scripts and archived results. & All\\
+\rowcolor{LightGrey}
+D8 & Evaluation and recommendations & Performance limits, study limitations and a plan for later Airspeeder integration. & All\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The minimum viable project is D1--D8 using the standalone simulator. Optional improvements include Airspeeder interface testing, higher-fidelity dynamics, richer uncertainty models and a supervisor-approved human-in-the-loop study. If these cannot be completed, the core project can still answer all four research questions, but with lower realism or less evidence that the results transfer beyond simulation.
+
+% ============================================================
+% 6. RISKS, REQUIREMENTS AND CONSTRAINTS
+% ============================================================
+\section{Project Risks, Requirements, and Constraints}
+
+\subsection*{Requirements and traceability}
+
+Each requirement describes a testable function, where each operational criterion is verifiable and there are no such criteria that at this point in planning seem unrealistic. Table~\ref{tab:requirements} links requirements to evidence. Table~\ref{tab:rq-traceability} within Appendix~\ref{app:traceability} links each research question to its method, metrics and deliverable.
+
+\begin{table}[H]
+\caption{Core research requirements.}
+\label{tab:requirements}
+\centering\small
+\begin{tabularx}{\textwidth}{C{0.8cm}Y Y L{1.1cm}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification evidence} & \textbf{RQ}\\
+\midrule
+R1 & The simulator shall generate repeatable, timestamped states and ground truth for multiple vehicles in every defined encounter. & Identical replay results and passed scenario checks. & All\\
+\rowcolor{LightGrey}
+R2 & All predictors shall use common inputs and horizons and report typical and worst-case error for each manoeuvre. & Benchmark tables and error plots. & 1\\
+R3 & The risk stage shall calculate future separation and compare configurable envelope models. & Classification against known labels and sensitivity results. & 2\\
+\rowcolor{LightGrey}
+R4 & The warning stage shall provide advisory-only Normal, Caution and Warning states and record lead time and state changes. & Event logs and warning results. & 3\\
+R5 & The system shall time each stage and report update rate, 95th-percentile and worst-case delay, input-data age and hardware used. & Timing logs and hardware/software record. & 4\\
+\rowcolor{LightGrey}
+R6 & Every test shall be repeatable from versioned source, configurations, seeds and a documented data schema. & Independent rerun checklist. & All\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Constraints and risk position}
+
+The main constraint is that access to the Airspeeder simulator, telemetry and verified vehicle parameters has not been confirmed. Other constraints are the individual workload, two-semester schedule, available computing resources, defined scenario set and stakeholder availability. Human testing would also require ethics approval and suitable participants. The results will therefore be presented as evidence from a simulation with stated parameters. They will not be presented as certified vehicle or pilot-safety performance.
+
+Project risks are assessed with the current Queensland Government Enterprise Architecture (QGEA) likelihood--consequence matrix \citep{queenslandgovernment2026qgea}. The initial rating describes exposure before the listed controls. The residual rating describes the expected exposure after those controls are applied. If a risk has several possible effects, the highest applicable consequence is used. Appendix~\ref{app:risk} provides the rating scales, colour matrix, management actions and complete register.
+
+The highest initial rating is High. No Extreme risk has been identified within the approved simulation-only scope. The planned controls reduce the highest residual rating to Medium. Medium risks remain active items: they have an assigned treatment, are checked during the weekly project review and are escalated to the supervisors if their rating increases or a control fails.
+
+\begin{table}[H]
+\caption{Summary of project risk treatment under the QGEA matrix.}
+\label{tab:risk-summary}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{L{2.55cm}C{1.05cm}C{1.25cm}Y C{1.35cm}}
+\toprule
+\textbf{Risk group} & \textbf{IDs} & \textbf{Highest initial} & \textbf{Main treatment or fallback} & \textbf{Highest residual}\\
+\midrule
+Access and data & K1--K2 & \RiskHighCell & Request interfaces early, define the minimum state data and retain simulated ground truth as the independent fallback. & \RiskMediumCell\\
+\addlinespace[2pt]
+Model and envelope validity & K3--K8 & \RiskHighCell & Compare repeatable baselines, unseen manoeuvres, labelled conflicts, uncertainty margins and sensitivity cases. & \RiskMediumCell\\
+\addlinespace[2pt]
+Advisory stability and processing & K9--K10 & \RiskHighCell & Test persistence and hysteresis, measure every processing stage and simplify the selected method if required. & \RiskMediumCell\\
+\addlinespace[2pt]
+Scope, schedule and reproducibility & K11--K13 & \RiskHighCell & Protect the minimum system, review milestones weekly, postpone optional work first and maintain versioned backups. & \RiskMediumCell\\
+\addlinespace[2pt]
+Ethics, stakeholders and claims & K14--K16 & \RiskHighCell & Keep human testing optional, set decision dates and limit every conclusion to the evidence produced by the simulation. & \RiskMediumCell\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+% ============================================================
+% 7. QUALITY AND SUSTAINABILITY
+% ============================================================
+\section{Quality, Sustainability \& Ethics}
+
+\subsection*{Quality assurance}
+
+Quality will be shown through traceability and repeatable results, not plots that merely appear reasonable. Simulated ground truth and known conflict labels will provide reference answers. Every method will use the same unseen scenarios, states and horizons. Overall, manoeuvre-specific and worst-case results will prevent a favourable average from hiding important failures. Unit tests will check kinematics, timestamps, CPA/TCPA and warning-state changes; integration tests will replay complete encounters. Parameter files, code versions, seeds, data schemas, processor details and analysis scripts will be archived. Supervisor reviews at the scope, baseline, preliminary-result and final-analysis milestones will check that conclusions answer the RQs and stay within the evidence.
+
+Acceptance requires an auditable link from each question to its method, metric, result and limitation. Negative results remain useful: a predictor may fail because of worst-case error, or a warning rule because it changes state too often. Simplified simulation results will not be described as a real-world Airspeeder guarantee.
+
+\subsection*{Sustainability}
+
+Sustainability will guide both how the project is conducted and how its results may be used. Simulation will replace unnecessary flight trials, reducing energy use, vehicle wear and the risk of damage. The simplest model that meets the stated accuracy and timing criteria will be preferred; additional computation must provide a measurable benefit. Modular interfaces, reusable scenarios, version-controlled code and documented configurations will reduce repeated work and support future development. The evaluation will consider environmental, social and economic effects, including computing demand, pilot workload and the potential to reduce collision damage. Because production hardware is not yet defined, a meaningful life-cycle assessment cannot yet be completed; this limitation and the need for later assessment will be recorded. These decisions support the present and future wellbeing of the community and the environment \citep{engineersaustralia2022ethics}.
+
+\subsection*{Ethics}
+
+The project will follow Engineers Australia's duties to demonstrate integrity, practise competently, exercise leadership and promote sustainability \citep{engineersaustralia2022ethics}. Pilot and public safety will take priority over schedule or favourable results. The prototype will remain advisory, the pilot will retain control, and findings from simplified simulation will not be presented as proof of airworthiness or operational safety. Assumptions, uncertainty, negative results and performance limits will be reported openly. Sources and contributions will be credited, confidential or proprietary information will be protected, and tasks beyond the student engineer's competence will be referred to a supervisor or relevant specialist.
+
+Any human-in-the-loop study will begin only after the required ethics approval. Participation will be voluntary and based on informed consent. Participants may withdraw, and only necessary data will be collected, de-identified where practicable and stored securely. Testing will use a low-risk simulated environment. Project outcomes, risks and limitations will be communicated clearly to all stakeholders.
+
+% ============================================================
+% 8. TIMELINE
+% ============================================================
+\section{Timeline \& Deliverables}
+
+Figure~\ref{fig:gantt} prioritises a working baseline before the EGH490-1 progress milestone. Next-semester dates are not yet published, so Table~\ref{tab:phase2} uses relative phases until the calendar is confirmed.
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+  hgrid,
+  vgrid,
+  x unit=1.45cm,
+  y unit chart=0.48cm,
+  title height=0.7,
+  bar height=0.48,
+  bar/.append style={fill=QUTBlue!70},
+  milestone/.append style={fill=WarnRed},
+  title label font=\scriptsize\bfseries,
+  bar label font=\scriptsize,
+  milestone label font=\scriptsize
+]{7}{13}
+\gantttitle{EGH490-1 Semester Weeks}{7}\\
+\gantttitlelist{7,...,13}{1}\\
+\ganttbar{Review, requirements, proposal}{7}{7}\\
+\ganttmilestone{Proposal due: 2 Sep 2026}{7}\\
+\ganttbar{Simulator and scenarios}{8}{9}\\
+\ganttbar{Baseline predictors}{9}{10}\\
+\ganttbar{Risk envelope / CPA--TCPA}{10}{11}\\
+\ganttbar{Warning logic and integration}{11}{12}\\
+\ganttbar{Preliminary results and reporting}{12}{13}\\
+\ganttmilestone{Progress milestone: approx. 14 Oct}{13}
+\end{ganttchart}
+\caption{EGH490-1 work plan and assessed milestones (original artwork).}
+\label{fig:gantt}
+\end{figure}
+
+\begin{table}[H]
+\caption{Provisional EGH490-2 sequence; calendar dates to be confirmed.}
+\label{tab:phase2}
+\centering\small
+\begin{tabularx}{\textwidth}{L{2.2cm}L{2.6cm}Y L{2.4cm}}
+\toprule
+\textbf{Phase} & \textbf{Focus} & \textbf{Exit evidence} & \textbf{Dependency}\\
+\midrule
+Early semester & Complete RQ1 & Select a predictor or state when each predictor should be used. & D2--D3\\
+\rowcolor{LightGrey}
+Early--mid & Complete RQ2 & Compare envelope models and identify sensitivity limits. & RQ1\\
+Mid & Complete RQ3 & Select warning logic from lead-time and warning results. & RQ2\\
+\rowcolor{LightGrey}
+Mid--late & Complete RQ4 & Report integrated processing time and update rate. & RQ1--RQ3\\
+Late & Validate and deliver & Complete the archive, final analysis, report and oral defence. & All\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 9. CHANGE MANAGEMENT AND SIGN-OFF
+% ============================================================
+\section{Management of Project Changes}
+
+Each change request will be recorded in a versioned log with its reason, affected requirements or RQs, schedule and risk effects, decision owner and status. Safety, ethics, legal or information-security concerns require immediate supervisor review. If access is lost, the standalone baseline will continue. Model failure will reduce the horizon or complexity. Schedule delay will postpone advanced dynamics, HMI and human testing before any core RQ is removed. A supervisor must approve material changes to scope, methods or deliverables, after which the requirements, risks, timeline and traceability will be updated. Weekly reviews will compare progress with milestone evidence and record corrective action.
+
+\vspace{0.25em}
+
+
+
+\subsection{Sign Off}
+
+\vspace{0.2em}
+
+\noindent
+{\small
+\textbf{Student engineer:} \studentname
+\hfill
+
+\vspace{7.0em}
+\textbf{Signature:}\,
+\makebox[3.0cm][l]{%
+    \rule{5.0cm}{0.4pt}%
+    \hspace{-5.0cm}%
+    \raisebox{-0.35\height}[0pt][0pt]{%
+        \includegraphics[width=6.0cm]{figures/Signature 2025.png}%
+    }%
+}
+\par}
+
+\vspace{4.0em}
+
+\noindent
+{\small\textbf{Date:} \submissiondate\par}
+
+
+
+% ============================================================
+% REFERENCES (excluded from core page recommendation)
+% ============================================================
+\clearpage
+\setstretch{1.15}
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{apalike}
+\bibliography{references}
+
+% ============================================================
+% APPENDICES (excluded from core page recommendation)
+% ============================================================
+\clearpage
+\appendix
+
+\section{Project Literature Review}
+\label{app:literature}
+\input{appendix_literature_review}
+
+\clearpage
+\section{Detailed Project Risk Assessment}
+\label{app:risk}
+
+\subsection{Assessment method}
+
+This assessment uses the current Queensland Government Enterprise Architecture (QGEA) risk matrix \citep{queenslandgovernment2026qgea}. A risk is first assigned a likelihood and consequence. Their intersection in Table~\ref{tab:risk-matrix} gives the risk level. Initial risk is assessed before the listed treatment. Residual risk is assessed after the treatment is in place. When one event could cause several effects, the highest applicable consequence is used.
+
+The student engineer owns the register and day-to-day controls. The supervisors review changes to scope, safety, ethics, access assumptions and research claims. The register is checked each week and at each project milestone. It is also reviewed whenever new Airspeeder data, interfaces or requirements become available.
+
+\subsection{Likelihood scale}
+
+Table~\ref{tab:risk-likelihood} displays the QGEA likelihood bands. The percentage is an informed planning estimate rather than a measured failure rate.
+
+\begin{table}[H]
+\caption{Likelihood rating scale adapted from the QGEA framework.}
+\label{tab:risk-likelihood}
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.0cm}C{2.4cm}Y}
+\toprule
+\textbf{Likelihood} & \textbf{Indicative probability} & \textbf{Plain-language definition}\\
+\midrule
+Rare & 0--5\% & Extremely unlikely or virtually impossible under the stated project conditions.\\
+\rowcolor{LightGrey}
+Unlikely & 6--25\% & Not expected, but credible and able to occur during the project.\\
+Possible & 26--50\% & Could occur during the project and should be planned for.\\
+\rowcolor{LightGrey}
+Likely & 51--75\% & More likely to occur than not occur during the project.\\
+Almost certain & More than 75\% & Expected to occur under normal project conditions.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Consequence scale}
+
+Table~\ref{tab:risk-consequence} retains the QGEA initiative indicators so that each consequence rating has a consistent meaning. The published financial bands are included for framework traceability; however, schedule, scope, reputation and research-validity effects are more relevant to this student project. If different indicators point to different levels, the highest credible level is selected.
+
+\begin{table}[H]
+\caption{Generic initiative consequence scale adapted from the QGEA framework.}
+\label{tab:risk-consequence}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{L{2.15cm}L{3.0cm}Y}
+\toprule
+\textbf{Consequence} & \textbf{Plain-language meaning} & \textbf{Generic government initiative indicators}\\
+\midrule
+Insignificant (1) & Negligible effect; normal work can continue. & Cost below \$150,000; delay under 10 days; only a minor change to an ancillary requirement; little or no reputation effect that can be managed internally.\\
+\rowcolor{LightGrey}
+Minor (2) & Small, contained effect with limited recovery work. & Cost of \$150,000--\$500,000; delay of 10--20 days; a change to an ancillary requirement; some reputation effect that can still be managed internally.\\
+Moderate (3) & Material effect that requires planned corrective action. & Cost of \$500,000--\$1.5 million; delay of 20--40 days; changes to several requirements; a moderate reputation effect for which outside involvement may be needed.\\
+\rowcolor{LightGrey}
+Major (4) & Serious effect on delivery or a critical requirement. & Cost of \$1.5--\$5 million; delay of 40--60 days; a change to a critical requirement; a major reputation effect involving several agencies.\\
+Critical (5) & Project-threatening effect or major failure of a critical requirement. & Cost above \$5 million; delay over 60 days; a major change to a critical requirement; a significant reputation effect involving media or senior government leadership.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+This proposal covers a simulation-only, advisory prototype. It does not connect to flight controls and it will not be used to claim operational safety. For that reason, K6 and K8 are rated against the validity and delivery of the research, not direct harm in live flight. Any proposal to use the system on a vehicle, influence a live control command or conduct human testing would change the context and require a new safety and ethics assessment before that work begins.
+
+\subsection{Risk rating matrix}
+
+Table~\ref{tab:risk-matrix} is the current QGEA 5$\times$5 matrix. Each cell includes a written rating as well as a colour, so the assessment remains understandable in greyscale or for readers with colour-vision differences.
+
+\begin{table}[H]
+\caption{QGEA likelihood--consequence risk matrix.}
+\label{tab:risk-matrix}
+\centering\small
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{|C{2.35cm}|C{2.35cm}|C{2.35cm}|C{2.35cm}|C{2.35cm}|C{2.35cm}|}
+\hline
+\rowcolor{QUTBlue}
+\multicolumn{1}{|c|}{\color{white}\textbf{Likelihood}} &
+\multicolumn{5}{c|}{\color{white}\textbf{Consequence}}\\
+\hline
+\rowcolor{LightBlue}
+\textbf{Descriptor} & \textbf{Insignificant (1)} & \textbf{Minor (2)} & \textbf{Moderate (3)} & \textbf{Major (4)} & \textbf{Critical (5)}\\
+\hline
+\cellcolor{LightBlue}\textbf{Rare} & \RiskLowCell & \RiskLowCell & \RiskLowCell & \RiskMediumCell & \RiskHighCell\\
+\hline
+\cellcolor{LightBlue}\textbf{Unlikely} & \RiskLowCell & \RiskLowCell & \RiskMediumCell & \RiskMediumCell & \RiskHighCell\\
+\hline
+\cellcolor{LightBlue}\textbf{Possible} & \RiskLowCell & \RiskMediumCell & \RiskMediumCell & \RiskHighCell & \RiskHighCell\\
+\hline
+\cellcolor{LightBlue}\textbf{Likely} & \RiskMediumCell & \RiskMediumCell & \RiskHighCell & \RiskHighCell & \RiskExtremeCell\\
+\hline
+\cellcolor{LightBlue}\textbf{Almost certain} & \RiskMediumCell & \RiskMediumCell & \RiskHighCell & \RiskExtremeCell & \RiskExtremeCell\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Risk levels and required action}
+
+Table~\ref{tab:risk-actions} preserves the QGEA treatment intent and translates its management-review language into a practical semester project response. The project uses a shorter review cycle than the generic quarterly and monthly references because EGH490 milestones occur within one semester.
+
+\begin{table}[H]
+\caption{Risk-level definitions and management actions.}
+\label{tab:risk-actions}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{C{2.0cm}L{3.3cm}Y}
+\toprule
+\textbf{Risk level} & \textbf{Framework meaning} & \textbf{Required response in this project}\\
+\midrule
+\RiskLowCell & Accept the risk; routine management is sufficient. & Keep the risk in the register and check that routine controls remain in place. Escalate it if the likelihood, consequence or project context changes.\\
+\cmidrule(lr){1-3}
+\RiskMediumCell & Assign specific responsibility and a treatment. & Maintain an active treatment, owner and review date. Check progress during the weekly project review and at each milestone.\\
+\cmidrule(lr){1-3}
+\RiskHighCell & Prompt action and senior oversight are required. & Notify the supervisors, agree on treatment before the next affected milestone and review the risk at each supervisor meeting until it falls to Medium or Low.\\
+\cmidrule(lr){1-3}
+\RiskExtremeCell & Immediate action and continuing senior oversight are required. & Stop the affected activity, notify the supervisors immediately and do not resume until an approved treatment reduces the risk. Review it continuously while exposure remains.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Risk register}
+
+Table~\ref{tab:full-risk} reassesses all 16 project risks with the matrix above. The treatment column states the preventive control first and the fallback or recovery action second where one is required. The residual columns make the post-treatment calculation visible.
+
+{\fontsize{7.7}{8.8}\selectfont
+\setlength{\tabcolsep}{2.1pt}
+\renewcommand{\arraystretch}{1.10}
+\arrayrulecolor{MediumGrey}
+\begin{longtable}{L{0.55cm}L{2.40cm}C{1.45cm}C{1.25cm}L{5.05cm}C{1.45cm}C{1.25cm}}
+\caption{Reassessed project risk register.}\label{tab:full-risk}\\
+\toprule
+\textbf{ID} & \textbf{Risk event} & \textbf{Initial L/C} & \textbf{Initial level} & \textbf{Treatment and contingency} & \textbf{Residual L/C} & \textbf{Residual level}\\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textit{Table~\thetable\ continued from the previous page}}\\
+\toprule
+\textbf{ID} & \textbf{Risk event} & \textbf{Initial L/C} & \textbf{Initial level} & \textbf{Treatment and contingency} & \textbf{Residual L/C} & \textbf{Residual level}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\textit{Continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+K1 & Airspeeder simulator access is delayed or unavailable. & \shortstack{Likely\\Major} & \RiskHighCell & Request access and interface details early. Keep the standalone simulator able to answer every core RQ, with an adapter reserved for later access. & \shortstack{Likely\\Minor} & \RiskMediumCell\\ \hline
+K2 & Representative telemetry is unavailable, incomplete or restricted. & \shortstack{Likely\\Major} & \RiskHighCell & Define the minimum state data and generate timestamped ground truth. Record unverified interface assumptions until authorised data arrive. & \shortstack{Likely\\Minor} & \RiskMediumCell\\ \hline
+K3 & The simplified vehicle dynamics are not representative. & \shortstack{Possible\\Major} & \RiskHighCell & Test credible parameter ranges and model errors. Update verified values when available; otherwise report the valid range and transferability limit. & \shortstack{Possible\\Moderate} & \RiskMediumCell\\ \hline
+K4 & Prediction accuracy falls during aggressive manoeuvres. & \shortstack{Possible\\Major} & \RiskHighCell & Report error by manoeuvre, retain CV and CA baselines and test unseen encounters. Shorten the horizon or limit the stated operating range if needed. & \shortstack{Possible\\Moderate} & \RiskMediumCell\\ \hline
+K5 & A complex predictor cannot be tuned reliably. & \shortstack{Possible\\Moderate} & \RiskMediumCell & Gate added complexity against repeatable CV and CA results. Do not select it unless it improves the agreed accuracy and timing evidence. & \shortstack{Unlikely\\Minor} & \RiskLowCell\\ \hline
+K6 & The selected envelope misses simulated conflicts. & \shortstack{Possible\\Major} & \RiskHighCell & Test labelled edge cases and worst-case errors, add justified uncertainty margins and verify the geometry independently. & \shortstack{Unlikely\\Major} & \RiskMediumCell\\ \hline
+K7 & A conservative envelope produces too many warnings. & \shortstack{Likely\\Major} & \RiskHighCell & Sweep envelope and warning thresholds, report unnecessary warnings and use persistence or hysteresis only when supported by evidence. & \shortstack{Possible\\Moderate} & \RiskMediumCell\\ \hline
+K8 & A warning arrives too late to be useful. & \shortstack{Possible\\Major} & \RiskHighCell & Make warning lead time a primary metric, compare horizons and reject thresholds copied from unrelated applications without validation. & \shortstack{Unlikely\\Major} & \RiskMediumCell\\ \hline
+K9 & The warning state changes repeatedly near a threshold. & \shortstack{Likely\\Moderate} & \RiskHighCell & Test persistence and hysteresis under noisy and delayed inputs. Count state changes and reject unstable settings. & \shortstack{Unlikely\\Minor} & \RiskLowCell\\ \hline
+K10 & The complete system is too slow or updates too rarely. & \shortstack{Possible\\Major} & \RiskHighCell & Time every stage from the first integrated baseline. Simplify the model, shorten the horizon or limit traffic complexity if deadlines are missed. & \shortstack{Unlikely\\Moderate} & \RiskMediumCell\\ \hline
+K11 & The scope expands into autonomy, machine learning, full dynamics or HMI development. & \shortstack{Likely\\Major} & \RiskHighCell & Protect the minimum system and exclusions. Require supervisor approval before optional work changes a requirement, RQ, milestone or deliverable. & \shortstack{Unlikely\\Minor} & \RiskLowCell\\ \hline
+K12 & Academic milestones are missed. & \shortstack{Possible\\Major} & \RiskHighCell & Review milestone evidence weekly, retain schedule contingency around integration and postpone optional work before the baseline. & \shortstack{Unlikely\\Moderate} & \RiskMediumCell\\ \hline
+K13 & Code, configuration files or results are lost. & \shortstack{Unlikely\\Major} & \RiskMediumCell & Use version control, separate backups, tagged milestones and archived results. Test that a clean checkout reproduces the baseline. & \shortstack{Rare\\Moderate} & \RiskLowCell\\ \hline
+K14 & Human testing cannot be approved or participants cannot be recruited. & \shortstack{Likely\\Moderate} & \RiskHighCell & Keep human testing outside the core RQs and do not recruit or collect data without approval. Limit HMI and pilot-use claims if it does not proceed. & \shortstack{Likely\\Minor} & \RiskMediumCell\\ \hline
+K15 & Stakeholder feedback is delayed. & \shortstack{Possible\\Moderate} & \RiskMediumCell & Set decision dates, record unanswered questions and continue with the conservative baseline rather than block core work. & \shortstack{Unlikely\\Minor} & \RiskLowCell\\ \hline
+K16 & Results are applied beyond what the simulation supports. & \shortstack{Possible\\Major} & \RiskHighCell & Predefine claim limits and check each conclusion against the assumptions, scenario coverage and evidence. Reassess before operational use. & \shortstack{Unlikely\\Moderate} & \RiskMediumCell\\
+\end{longtable}
+}
+
+
+\clearpage
+\section{Proposed Concept of Operations}
+\label{app:conops}
+
+Figure~\ref{fig:conops} shows continuous advisory monitoring during a simulated race. As predicted risk increases, the advisory may change from Normal to Caution and then Warning. The pilot decides whether and how to manoeuvre. New state data show the result and allow the risk to be recalculated. The advisory returns to Normal only after the configured clearance and persistence conditions are met.
+
+% \begin{figure}[H]
+% \centering
+% \resizebox{0.96\textwidth}{!}{%
+% \begin{tikzpicture}[
+%   font=\small,
+%   state/.style={draw,rounded corners,align=center,text width=3.35cm,minimum height=0.9cm,fill=LightBlue},
+%   pilot/.style={draw,rounded corners,align=center,text width=3.35cm,minimum height=0.9cm,fill=white},
+%   arrow/.style={-{Latex[length=2.5mm]},thick,QUTBlue}
+% ]
+% \node[state] (normal) {Normal operation\\monitor state streams};
+% \node[state,right=0.75cm of normal] (predict) {Predict future paths\\and dynamic envelope};
+% \node[state,right=0.75cm of predict] (evaluate) {Evaluate predicted\\collision risk};
+% \node[state,below=0.75cm of evaluate] (caution) {Caution\\developing conflict};
+% \node[state,left=0.75cm of caution,fill=WarnRed!16] (warning) {Warning\\predicted conflict imminent};
+% \node[pilot,left=0.75cm of warning] (action) {Pilot receives advisory\\and retains manoeuvre choice};
+% \node[state,below=0.75cm of action] (monitor) {Continue monitoring\\recalculate from new state};
+% \draw[arrow] (normal)--(predict);
+% \draw[arrow] (predict)--(evaluate);
+% \draw[arrow] (evaluate)--node[right,font=\scriptsize]{risk rising}(caution);
+% \draw[arrow] (caution)--(warning);
+% \draw[arrow] (warning)--(action);
+% \draw[arrow] (action)--(monitor);
+% \draw[arrow] (monitor.west) -- ++(-0.45,0) |- node[pos=0.28,left,font=\scriptsize]{repeat}(normal.west);
+% \draw[arrow] (evaluate.east) -- ++(0.45,0) |- node[pos=0.22,right,font=\scriptsize]{no conflict / cleared}(monitor.east);
+% \end{tikzpicture}
+% }
+% \caption{Pilot-preserving Concept of Operations (original artwork).}
+% \label{fig:conops}
+% \end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ConOps.png}
+  \caption{Pilot-preserving Concept of Operations (original artwork).}
+  \label{fig:conops}
+\end{figure}
+
+
+The prototype receives or simulates vehicle states and produces a risk advisory. It does not connect to flight controls, guarantee collision avoidance or give a mandatory command. Any Airspeeder interface will first be tested with recorded data and replayed scenarios before a live simulator connection is considered.
+
+\clearpage
+\section{Research-Question Traceability and Access Assumptions}
+\label{app:traceability}
+
+\begin{table}[H]
+\caption{Research-question traceability matrix.}
+\label{tab:rq-traceability}
+\centering\small
+\begin{tabularx}{\textwidth}{L{1.0cm}L{3.1cm}Y Y L{1.1cm}}
+\toprule
+\textbf{RQ} & \textbf{Controlled factors} & \textbf{Method and comparison} & \textbf{Primary metrics} & \textbf{Output}\\
+\midrule
+1 & Manoeuvre, horizon, noise/delay, states & Compare CV, CA and a manoeuvre-aware predictor on unseen runs & RMSE, MAE, maximum/P95 error, time, required states & D3\\
+\rowcolor{LightGrey}
+2 & Geometry, speed, heading, uncertainty & Compare fixed, distance--time, heading-aware and uncertainty-inflated envelopes & Missed conflicts, unnecessary positives, entry time, sensitivity & D4\\
+3 & Risk thresholds, persistence, hysteresis & Test a range of settings on labelled encounters & Lead time, missed/unnecessary warnings, duration, frequency, state changes & D5\\
+\rowcolor{LightGrey}
+4 & Traffic, horizon, selected models & Time each stage and the complete system on documented hardware & Mean/P95/worst delay, jitter, update rate, missed deadlines, state age & D6\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Assumptions used in the baseline proposal}
+\begin{itemize}
+\item Access to an Airspeeder simulator, telemetry, verified performance limits and proprietary vehicle parameters is not currently available.
+\item A configurable point-mass or kinematic simulation can provide enough ground truth to compare methods and answer the core questions, but cannot prove operational suitability.
+\item The research interface can represent position, velocity, acceleration or calculated acceleration, heading and timestamps. Each method will state its required fields.
+\item Numerical safety thresholds will be selected and tested as simulation settings until an authorised stakeholder provides validated requirements.
+\item The advisory will provide display or log information only. Automatic flight control is outside the project scope.
+\end{itemize}
+
+\subsection*{Updates if Airspeeder access is granted}
+If access is granted, assumed limits will be replaced with authorised ranges. The project will verify state fields, units, timing and coordinate frames, then measure telemetry age, noise, loss and synchronisation. Representative data will be replayed through the baseline. Observed prediction errors will recalibrate the predictor and envelope uncertainty. Thresholds and processing time will be retested at the actual interface rate. Privacy, security and proprietary-information controls will be updated first. Claims, risks and the schedule will change only when supported by new evidence.
+
+\end{document}

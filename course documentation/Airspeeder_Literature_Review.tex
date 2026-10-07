@@ -1,0 +1,274 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx} 
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{nosep}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setcitestyle{authoryear,round}
+
+\title{Literature Review: Real-Time Predictive Collision-Risk Assistance for Human-Piloted eVTOL Racing}
+\author{Jonah McCready-Parker}
+\date{3 September 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction and Collision-Avoidance Context}
+
+Collision avoidance is a chain of sensing, conflict detection and conflict resolution rather than one algorithm \citep{rezaee2024review}. Sensing estimates the surrounding state; detection determines whether and when a conflict may occur; and resolution selects or executes a response. This separation permits a pilot-assistance system to detect and classify risk without automatically controlling the aircraft.
+
+Static obstacles can often be represented by fixed exclusion regions. Between moving aircraft, however, current distance can be misleading: nearby diverging vehicles may be less urgent than more distant vehicles converging rapidly. Time-based and combined distance--time criteria are therefore more useful for dynamic encounters \citep{rezaee2024review}. The review by \citet{rezaee2024review} also identifies continuing dependence on constant-speed assumptions, simulation-only validation and limited evaluation of high-speed manoeuvring obstacles.
+
+QuickNav demonstrates the boundary of static geometric methods. It constructs a two-dimensional route around known obstacles using predefined square safety perimeters \citep{debnath2023quicknav}. Its MATLAB evaluation assumes constant 1~m/s speed and fixed altitude. The method is interpretable, but a fixed perimeter does not account for another aircraft's turn rate or future occupancy. Figure~\ref{fig:pipeline} shows a representative closed-loop vision-based sense-and-avoid architecture. The proposed high-speed eVTOL advisory retains its sensing and threat-assessment structure but places a human pilot, rather than an automatic avoidance controller, between the warning and manoeuvre.
+
+The target problem is consequently narrower than general autonomous path planning. It concerns two or more moving aircraft, rapid changes in relative heading, short decision windows and a human pilot who retains control. The reviewed papers do not provide verified Airspeeder performance specifications, so no vehicle speed, acceleration or separation requirement is assumed. Instead, their methods are assessed according to whether their inputs, assumptions and validation conditions can support this operating concept.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/lyu_closed_loop_saa_fig1.png}
+  \caption{Representative closed-loop vision-based sense-and-avoid architecture linking intruder detection and tracking, envelope formation and avoidance control. Reproduced from original Figure~1 in \citet{lyu2016envelope}. \textit{Source locator: ``Vision-Based UAV Collision Avoidance with 2D Dynamic Safety Envelope,'' PDF p.~2.}}
+  \label{fig:pipeline}
+\end{figure}
+
+\section{Short-Horizon Trajectory Prediction for Manoeuvring Aircraft}
+
+\subsection{Candidate prediction models}
+
+A constant-velocity (CV) predictor provides a low-cost baseline:
+\begin{equation}
+  \hat{\mathbf p}(t+\tau)=\mathbf p(t)+\mathbf v(t)\tau .
+  \label{eq:cv}
+\end{equation}
+Including acceleration gives
+\begin{equation}
+  \hat{\mathbf p}(t+\tau)=\mathbf p(t)+\mathbf v(t)\tau+
+  \tfrac{1}{2}\mathbf a(t)\tau^2 .
+  \label{eq:ca}
+\end{equation}
+CV assumes velocity persistence; constant acceleration (CA) assumes the measured acceleration persists; and coordinated-turn (CT) models represent structured heading change. Pose- or dynamics-informed models add orientation and force information, while interacting multiple-model (IMM) estimators switch probabilistically among motion regimes \citep{kang2020path,ma2024dynamic,yunita2020imm}. Greater complexity is beneficial only when the added states are accurate, the model represents the vehicle and execution remains fast enough.
+
+This hierarchy also separates prediction fidelity from information availability. A high-order model may be unsuitable if the system receives only delayed position and velocity telemetry, while pose or control-state access may justify a richer model. Prediction of another vehicle is more difficult than replaying its own flight-controller state because communications age, packet loss and filtering affect the initial condition. Candidate methods should therefore be compared using the state fields that will actually be available to the warning system.
+
+\subsection{Evidence across manoeuvre regimes}
+
+\citet{kang2020path} compare position-only, pose-based and pose-plus-wind-residual predictors over five seconds using two fixed-wing UAS flying at approximately 18 and 10~m/s. Position and pose methods are comparable in straight flight, and noisy attitude can favour the simpler method. Pose becomes more useful during turns and manoeuvres, while adding the wind residual gives the best average performance across the reported flight types. Transfer is limited because the study uses fixed-wing autopilot logs, synthetic measurement noise and no real-time multirotor implementation.
+
+The study nevertheless supplies an important experimental principle: prediction methods should be evaluated separately by manoeuvre type. A single aggregate error could hide a predictor that is accurate in straight flight but fails during rapid heading change, precisely when collision-risk information may be most valuable. Its use of a five-second horizon also supports reporting error against time rather than giving one error for the entire predicted path.
+
+For nonlinear motion, \citet{ma2024dynamic} model gravity, wind, drag and self-thrust using a quasi-linear-parameter-varying predictor. In simulation at approximately four seconds, its reported error is about 0.1~m, compared with about 2~m for a Gompertz curve fit and more than 10~m for polynomial and neural predictors. This indicates the value of force-aware prediction, but the moving object is a model-matched 0.1~m sphere with known properties and no physical flight validation. The numerical advantage must therefore be retested using real eVTOL telemetry, noise and model mismatch.
+
+IMM estimation addresses changes between motion regimes. \citet{yunita2020imm} compare a CV Kalman filter with CV--CA, CV--CT and CV--CA--CT configurations. Across three ADS-B tracks, CV produces average errors of 24.46, 10.17 and 12.36~m, while CV--CT reduces these to 19.19, 7.50 and 9.36~m. The three-model IMM performs worse at 36.51, 13.98 and 16.14~m. More models are therefore not automatically better; model selection and tuning matter. The study is a two-dimensional target-tracking test with one-second measurements, not a one-to-five-second eVTOL trajectory benchmark.
+
+Together, the sources present two competing routes to manoeuvre prediction. A dynamics-informed model attempts to represent the forces producing the path, whereas an IMM retains simpler models and changes their influence as measurements arrive. The former may be accurate when vehicle parameters and disturbances are known; the latter may be more robust to discrete changes in motion regime but requires transition-probability and noise tuning. Both must be tested against simple CV and CA baselines so that any accuracy gain can be compared with added state and computation requirements.
+
+\subsection{Evaluation requirement and RQ1}
+
+The selected studies cannot be directly ranked because they use different vehicles, observations, horizons and error measures. Candidate models should instead be evaluated on common straight, accelerating, turning and compound manoeuvres. RMSE and mean absolute error should be reported at each horizon, with maximum or 95th-percentile error exposing safety-relevant tails. Runtime, required state inputs and uncertainty coverage should be measured alongside accuracy. Figure~\ref{fig:predictors} illustrates the type of path-level comparison required: the same flight segment is predicted from position alone and from pose plus an estimated wind residual.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/kang_path_prediction_fig3.png}
+  \caption{Path prediction using position data only (left column) and pose plus wind information (right column), shown at two times and viewpoints. Reproduced from original Figure~3 in \citet{kang2020path}. \textit{Source locator: ``Model-based path prediction for fixed-wing unmanned aircraft using pose estimates,'' PDF p.~6.}}
+  \label{fig:predictors}
+\end{figure}
+
+The literature establishes credible candidates but not the best accuracy--computation balance for aggressive eVTOL motion. This uncertainty motivates RQ1.
+
+The outcome need not be one universally superior model. A simple predictor may be sufficient at very short horizons, while a pose-informed or multi-model method may justify its cost during sustained turns. RQ1 should therefore identify operating regions in which each method meets an accuracy requirement, as well as the point at which increasing horizon or manoeuvre severity makes its predictions unsuitable for warning generation.
+
+\section{Dynamic Collision-Risk and Safety-Envelope Modelling}
+
+\subsection{Relative motion and closest approach}
+
+For two aircraft,
+\begin{align}
+  \mathbf r &= \mathbf p_2-\mathbf p_1, &
+  \mathbf v_r &= \mathbf v_2-\mathbf v_1 .
+  \label{eq:relative}
+\end{align}
+Under constant relative velocity, illustrative closest-point-of-approach (CPA) measures are
+\begin{equation}
+  t_{\mathrm{CPA}}=\max\!\left(0,-\frac{\mathbf r^{\mathsf T}\mathbf v_r}
+  {\lVert\mathbf v_r\rVert^2}\right), \qquad
+  d_{\mathrm{CPA}}=\lVert\mathbf r+\mathbf v_r t_{\mathrm{CPA}}\rVert .
+  \label{eq:cpa}
+\end{equation}
+Current range alone omits closure and urgency. For manoeuvring aircraft, CPA must be derived from predicted paths or updated frequently because constant relative velocity will not persist.
+
+\citet{ma2024dynamic} convert prediction into a deterministic collision condition by comparing predicted obstacle positions with future ownship waypoints and a safety distance. Their 6~m threshold is a simulation parameter, not a validated racing envelope. A fixed threshold also ignores whether a crossing is imminent and whether prediction error could move the estimated path across the boundary.
+
+Predicted separation should therefore be considered across the full short horizon. The minimum value indicates possible boundary penetration, while its occurrence time indicates urgency. A useful envelope may also need directional dependence because closing speed and available manoeuvre space differ between head-on, crossing and overtaking encounters. These requirements extend a binary geometric test without assuming that a complex probabilistic model is always necessary.
+
+\subsection{Dynamic and uncertainty-aware envelopes}
+
+\citet{bijjahalli2022risk} represent navigation, surveillance and communication uncertainty as probability distributions and calculate the probability that relative position occupies a collision volume. In one parallel-route case, a two-standard-deviation navigation accuracy of 185.2~m produces peak risk near $1.5\times10^{-4}$; reducing the bound to 92.6~m reduces risk to about $0.1\times10^{-4}$. The result shows that identical nominal paths can imply different risk when state confidence changes. However, the cases are strategic/offline airspace simulations rather than close-proximity online racing.
+
+This probabilistic approach differs from simply enlarging a fixed radius. It can distinguish a precise prediction near a boundary from an uncertain prediction with the same nominal path. Its usefulness depends on calibrated error distributions, however; a Gaussian assumption is not automatically valid for delayed telemetry or manoeuvre-model mismatch. An eVTOL implementation should estimate prediction residuals from held-out manoeuvres and verify how often actual positions fall within the stated confidence region.
+
+\citet{lyu2016envelope} demonstrate a safety region that changes with relative angular motion and track persistence. Their bearing-only system operates at 10~Hz in a rotorcraft experiment with ownship and intruder speeds of 2 and 1.5~m/s; a nominal 15~m minimum distance produces 32.15~m minimum separation. The dynamic-envelope concept transfers, but the forward-camera implementation assumes negligible roll, constant speed, restricted field of view and automatic avoidance.
+
+FaSTrack provides a complementary treatment of uncertainty. Offline reachability analysis produces a tracking-error bound (TEB), which enlarges obstacles around a nominal online plan \citep{chen2021fastrack}. This establishes that a predicted path should be accompanied by a possible-deviation region; it does not require this thesis to implement Hamilton--Jacobi reachability. Composite control barrier functions similarly define a formal safe set and minimally alter unsafe commands \citep{harms2025ccbf}. In hardware, \citet{harms2025ccbf} update the obstacle map at 10~Hz and run the safety filter/controller at 100~Hz, although small boundary violations occur under modelling and observation error. The autonomous filter is best treated as a last-resort boundary contrasting with an earlier pilot advisory.
+
+The uncertainty treatments answer different questions. A TEB asks what deviation remains possible under bounded model mismatch and disturbance; a probabilistic volume asks how likely occupancy is under an assumed distribution; and a CBF defines a control condition intended to preserve a safe set. For warning design, an empirical horizon-dependent error bound may provide a practical intermediate solution. It can inflate the dynamic envelope without claiming either a formal guarantee or a precisely known collision probability.
+
+Figure~\ref{fig:envelope} shows how \citet{lyu2016envelope} convert a dynamic boundary into a minimum avoidance direction in the camera plane. The nearest boundary point $\mathbf q_n$ defines the smallest visual-servoing displacement away from the intruder. Although this is not a racing risk envelope, it provides a concrete example of an envelope changing the response direction rather than acting only as a scalar distance threshold.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/lyu_dynamic_envelope_fig4.png}
+  \caption{Minimum avoidance manoeuvre on a dynamic safety envelope: the forward direction at the origin is displaced toward the nearest boundary point $\mathbf q_n$. Reproduced from original Figure~4 in \citet{lyu2016envelope}. \textit{Source locator: ``Vision-Based UAV Collision Avoidance with 2D Dynamic Safety Envelope,'' PDF p.~4.}}
+  \label{fig:envelope}
+\end{figure}
+
+\subsection{Candidate parameters and RQ2}
+
+The literature yields a conceptual risk relationship
+\begin{equation}
+  R=f(\mathbf r,\mathbf v_r,d_{\mathrm{CPA}},t_{\mathrm{CPA}},
+  \psi_{\mathrm{rel}},\mathcal U),
+  \label{eq:risk}
+\end{equation}
+where $\psi_{\mathrm{rel}}$ is relative heading and $\mathcal U$ represents state and prediction uncertainty. Equation~\ref{eq:risk} records candidate variables rather than a final method. No selected study establishes their combination or scaling for high-speed close-proximity eVTOL racing, motivating RQ2.
+
+A practical RQ2 comparison should begin with transparent deterministic criteria, then assess whether uncertainty inflation or collision probability materially improves classification. Candidate envelopes can be tested across head-on, crossing, overtaking and diverging encounters using minimum predicted separation, time of boundary entry, missed-conflict rate and unnecessary-warning rate. This would show not only which parameterisation detects danger, but whether its additional conservatism produces useful information for the subsequent warning logic.
+
+\section{Human-in-the-Loop Collision Warning and Pilot Assistance}
+
+\subsection{Traffic awareness and threat classification}
+
+Most technical sources close the loop automatically \citep{lyu2016envelope,ma2024dynamic,chen2021fastrack,harms2025ccbf}. The proposed system instead inserts a pilot decision between detection and resolution. Its output must therefore support perception, comprehension and prediction of surrounding traffic \citep{peukert2024awareness}.
+
+This allocation changes the success criterion. An autonomous controller can be judged by separation and control performance, whereas an advisory must also be noticed, interpreted and acted upon before the encounter becomes unrecoverable. At the same time, guidance should not prescribe an exact command so strongly that the pilot becomes a proxy actuator. Graded threat information and safer manoeuvre regions provide a possible balance between actionability and authority.
+
+\citet{peukert2024awareness} propose white normal traffic, amber caution with CPA information, and red warning with guidance bands. In a ten-participant simulator study, the display improves correct identification of whether traffic is visible from 145 correct and 34 errors to 166 correct and 6 errors. Fully remembered traffic information improves from 143 correct and 38 incomplete/incorrect cases to 163 correct and 10 incomplete/incorrect cases. The experiment supports integrated traffic perception, but its small sample and perfect-observer baseline limit transfer, and it does not validate the warning thresholds or guidance bands.
+
+\subsection{Warning lead time and unnecessary alerts}
+
+Define warning lead time as
+\begin{equation}
+  T_{\mathrm{lead}}=t_{\mathrm{critical}}-t_{\mathrm{warning}} .
+  \label{eq:lead}
+\end{equation}
+\citet{santiago2015wellclear} tested 21 professional UAS pilots using eight DAA designs. Alerts within 15~s of predicted loss of well clear were rarely resolved successfully. Excluding pop-up encounters, alerts more than 20~s beforehand prevented 96\% of non-cooperative and 93\% of cooperative losses, compared with 76\% and 50\% for shorter alerts. Mean pilot response was 18.7~s when ATC clearance was required and 10.8~s without it. These results establish the importance of lead time, not suitable racing thresholds; the remote Predator-B, conventional separation and ATC context differs substantially.
+
+Earlier thresholds may provide more response time but can classify more encounters as hazardous. The selected evidence does not quantify racing pilots' tolerance of nuisance alerts. This thesis should therefore measure missed conflicts, non-actionable warning rate, repeated threshold crossings and useful lead time rather than assume an acceptable false-alert rate.
+
+Threshold stability is also relevant. If predicted risk fluctuates near a boundary, rapid switching between caution and warning could create an unusable display even when the average classification is correct. Persistence requirements or hysteresis may therefore be evaluated as part of the trigger logic. This is a design implication from the pipeline structure rather than a validated threshold recommendation from the selected human-factors studies.
+
+\subsection{Pilot guidance and RQ3}
+
+\citet{monk2018wellclear} compare conflict bands and guidance showing conflict-free regions or broader directions. Ten simulated MQ-9 pilots comply with 359 of 365 guidance events (98\%). Green safe-region bands increase mean initial response from 5.00 to 6.00~s without significantly changing total response time; two regain-well-clear concepts also produce similar 9.17 and 9.31~s responses. The study does not establish one display as superior, but shows how guidance can identify safer regions without commanding an exact heading.
+
+Figure~\ref{fig:warningdisplay} shows the warning-mode implementation evaluated by \citet{peukert2024awareness}. CPA and TCPA are presented in the camera view, while the inset traffic display and vertical guidance communicate relative geometry and a lower-risk direction. Its symbology is evidence of one evaluated presentation concept, not a final Airspeeder interface or a validated racing threshold.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/peukert_warning_display_fig1.png}
+  \caption{Camera-view-based traffic display in warning mode, including CPA/TCPA information and manoeuvre guidance. Reproduced from original Figure~1 in \citet{peukert2024awareness}. \textit{Source locator: ``Comparing UAV Pilots' Traffic Awareness: Proposed Traffic Display Design Versus an Airspace Observer,'' PDF p.~5.}}
+  \label{fig:warningdisplay}
+\end{figure}
+
+The unresolved problem is to provide adequate useful lead time while avoiding excessive alerts and preserving pilot authority. This motivates RQ3.
+
+RQ3 should consequently evaluate the warning as part of a decision process rather than as a threshold in isolation. Relevant outputs include the time available after the advisory, the stability of the displayed threat state, and whether the proposed guidance communicates a region of lower risk without implying automatic control. Human-in-the-loop testing would ultimately be required before claiming that a technically successful trigger improves pilot performance.
+
+\section{Real-Time Collision-Avoidance Implementation}
+
+\subsection{End-to-end timing}
+
+Online timing can be decomposed as
+\begin{equation}
+  T_{\mathrm{pipeline}}=T_{\mathrm{prediction}}+T_{\mathrm{risk}}+
+  T_{\mathrm{warning}}+T_{\mathrm{overhead}}, \qquad
+  f_{\mathrm{update}}\leq\frac{1}{T_{\mathrm{pipeline}}}.
+  \label{eq:pipeline}
+\end{equation}
+State age, communication and display refresh add delay beyond algorithm runtime. Consequently, computation time must not be described as complete sensor-to-advisory latency unless all stages are timestamped.
+
+\subsection{Reported implementation evidence}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Reported implementation evidence relevant to real-time feasibility.}
+\label{tab:timing}
+\begin{tabularx}{\textwidth}{p{0.14\textwidth}p{0.25\textwidth}p{0.25\textwidth}Y}
+\toprule
+Source & Reported online performance & Validation & Principal boundary \\
+\midrule
+\citet{lu2021robust} & Collision checking $9\pm5$~ms; trajectory generation $16.3\pm10$~ms; combined $25.4\pm15$~ms & Simulation and Jetson TX2 flight & Physical speeds only 0.32--0.44~m/s; not end-to-end latency \\
+\addlinespace
+\citet{harms2025ccbf} & 10~Hz map; 100~Hz filter/control; analytic tests 0.264--3.353~ms CPU and 0.544--0.908~ms GPU & Indoor/outdoor quadrotor & Flights near 1~m/s; minor boundary violations \\
+\addlinespace
+\citet{chen2021fastrack} & Quadrotor RRT/controller about 5+5.5~ms; MPC average 0.37~s & Numerical examples & Offline analysis about 12--30~h and up to 17~GB \\
+\addlinespace
+\citet{lyu2016envelope} & 10~Hz ground-station loop & Low-speed rotorcraft & Not fully onboard; no latency breakdown \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\citet{lu2021robust} also report 82\% success at 2.44~m/s in dynamic simulation and 95\% at 1.96~m/s in a maze, but localisation limits physical-flight speed. FaSTrack shows that expensive reusable safety analysis can be moved offline, although online cost still varies substantially with the planner \citep{chen2021fastrack}. Ma's simulation does not provide a comparable execution-time breakdown \citep{ma2024dynamic}. These results demonstrate feasible components, not a complete high-speed prediction--risk--warning pipeline.
+
+Table~\ref{tab:timing} also shows why published runtimes cannot be ranked directly. Lu reports several avoidance computations, Harms reports control and constraint-evaluation rates, FaSTrack separates offline safety analysis from online planning, and Lyu uses a ground-station loop. None includes the same sensing, prediction, risk and display boundary. A racing implementation must use synchronised timestamps from received state to available advisory so that algorithm time, data age and integration overhead are not conflated. Figure~\ref{fig:latency} makes this integration boundary tangible: perception, state estimation, collision checking, replanning, optimisation and control are separate communicating functions, so measuring only the path planner cannot establish complete latency.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/lu_system_architecture_fig4.png}
+  \caption{Onboard architecture used in real-flight collision-avoidance experiments, partitioning sensing and state estimation, Euclidean-distance-field construction, collision checking, replanning, path optimisation and control. Reproduced from original Figure~4 in \citet{lu2021robust}. \textit{Source locator: ``A Robust and Fast Collision-Avoidance Approach for Micro Aerial Vehicles Using a Depth Sensor,'' PDF p.~8.}}
+  \label{fig:latency}
+\end{figure}
+
+\subsection{Evaluation requirement and RQ4}
+
+The implementation should report prediction, envelope, warning and total latency on the target processor, including mean, high percentile, worst case, jitter and deadline misses. Tests should vary traffic count and record hardware and software conditions. The most accurate predictor is not necessarily the best system-level choice if it reduces update rate. The objective is sufficient prediction accuracy, useful warning performance and real-time execution together. Whether the integrated pipeline satisfies that objective remains unknown, motivating RQ4.
+
+This evaluation should also report the age of the newest state used in each advisory. A fast calculation based on stale telemetry can leave less useful response time than a slower calculation using current data. Combining state age, tail latency and update-rate results will therefore define a more meaningful real-time boundary than average execution time alone.
+
+\section{Conclusions Drawn, Synthesis of Literature and Identified Research Gaps}
+
+Existing work provides the required components. CV, CA, CT, pose/dynamics models and IMM estimation offer candidate predictors \citep{kang2020path,ma2024dynamic,yunita2020imm}. Predicted separation, CPA/TCPA, dynamic envelopes, probabilistic protection volumes, tracking-error bounds and formal safe sets convert motion into risk \citep{ma2024dynamic,bijjahalli2022risk,lyu2016envelope,chen2021fastrack,harms2025ccbf}. Human-in-the-loop studies establish the importance of complete traffic perception, warning time and region-based guidance \citep{peukert2024awareness,santiago2015wellclear,monk2018wellclear}. Onboard studies show that individual planning or safety functions can execute at useful rates \citep{lu2021robust,harms2025ccbf}.
+
+Four findings follow. First, richer prediction is most valuable during manoeuvres but can be undermined by noisy inputs or poor model tuning. Second, collision risk should combine future separation, encounter timing and uncertainty rather than rely on current distance alone. Third, a pilot advisory needs both adequate lead time and a presentation that retains manoeuvre choice. Fourth, component-level real-time performance does not establish end-to-end feasibility. These findings correspond directly to RQ1--RQ4 rather than forming four independent research topics.
+
+However, these components are evaluated separately and mainly in fixed-wing logs, matched simulation, conventional airspace, remote-pilot experiments or low-speed autonomous flight. Within the reviewed literature, comparatively limited evidence integrates short-horizon prediction, uncertainty-aware dynamic risk and pilot-preserving warning for highly manoeuvrable close-proximity eVTOL racing. The required prediction accuracy, envelope parameterisation, warning thresholds and end-to-end computational boundaries remain insufficiently established.
+
+This gap leads to the overarching research question:
+
+\begin{quote}\small
+\textbf{Can a short-horizon trajectory prediction and dynamic safety-envelope system provide timely, pilot-preserving collision-risk warnings for human-piloted eVTOL racing vehicles, and what are its performance boundaries for real-time implementation?}
+\end{quote}
+
+\begin{description}[leftmargin=12mm,style=nextline]
+  \item[RQ1 --- Trajectory Prediction] What short-horizon trajectory prediction method provides the most accurate future-position estimates for high-speed manoeuvring eVTOL racing vehicles using available onboard state data?
+  \item[RQ2 --- Dynamic Collision-Risk Quantification] What dynamic safety-envelope parameterisation best represents predicted collision risk between two eVTOL racing vehicles under varying relative position, speed and heading conditions?
+  \item[RQ3 --- Warning Logic] What collision-risk thresholds and trigger criteria provide sufficient warning lead time for an imminent conflict while minimising unnecessary warnings and preserving pilot control authority?
+  \item[RQ4 --- Real-Time Feasibility] Can the complete trajectory-prediction, dynamic safety-envelope and warning pipeline meet the latency and update-rate requirements for real-time Airspeeder eVTOL racing applications?
+\end{description}
+
+The resulting argument is sequential: predict future motion, quantify its collision risk, communicate the risk to the pilot and verify that the complete process operates in real time.
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{airspeeder_references}
+
+\end{document}
