@@ -28,7 +28,7 @@ world_files=(
 )
 
 # Display each scenario beside its selection number.
-printf '\nAirspeeder scenario selection\n\n'
+printf '\nAirspeeder CV scenario selection\n\n'
 
 for i in "${!scenario_names[@]}"; do
   printf '  %d. %s\n' "$((i + 1))" "${scenario_names[$i]}"
@@ -99,7 +99,7 @@ if [[ "$selection" == 9 ]]; then
 fi
 
 # The shared launch file handles Gazebo, the GUI and the ROS nodes.
-exec ros2 launch airspeeder_core two_vehicle_sim.launch.py \
+exec ros2 launch airspeeder_core two_vehicle_cv_sim.launch.py \
   "world:=$world_path" \
   "enable_acceleration:=$enable_acceleration" \
   "record_prediction_errors:=$record_prediction_errors" \
