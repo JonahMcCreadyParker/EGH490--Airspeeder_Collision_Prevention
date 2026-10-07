@@ -72,8 +72,8 @@
          ============================================================ -->
 
     <model name="test_vehicle_1">
-      <pose>-450 -40 20 0 0 0</pose>
-      <!-- <pose>0 0 20 0 0 0</pose> -->
+
+      <pose>-450 -46 20 0 0 0</pose>
 
       <static>false</static>
 
@@ -160,8 +160,7 @@
 
     <model name="test_vehicle_2">
 
-      <pose>-458 -36 20 0 0 0</pose>
-      <!-- <pose>8 4 20 0 0 0</pose> -->
+      <pose>-458 -30 20 0 0 0</pose>
 
       <static>false</static>
 

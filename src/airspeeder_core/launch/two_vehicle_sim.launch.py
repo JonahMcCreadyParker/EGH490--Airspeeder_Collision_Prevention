@@ -32,7 +32,12 @@ def generate_launch_description():
             'sim',
             world,
             '--render-engine',
-            'ogre'
+            'ogre',
+            '--gui-config',
+            os.path.expanduser(
+                '~/development/airspeeder_ws/'
+                'simulation/gui/bend_gui.config'
+            ),
         ],
         output='screen'
     )
