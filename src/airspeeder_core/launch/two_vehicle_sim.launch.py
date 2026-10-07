@@ -45,6 +45,10 @@ def generate_launch_description():
         executable='parameter_bridge',
         name='two_vehicle_bridge',
         arguments=[
+            '/world/airspeeder_test/clock'
+            '@rosgraph_msgs/msg/Clock'
+            '[gz.msgs.Clock',
+
             '/test_vehicle_1/pose'
             '@geometry_msgs/msg/PoseArray'
             '[gz.msgs.Pose_V',
@@ -52,6 +56,9 @@ def generate_launch_description():
             '/test_vehicle_2/pose'
             '@geometry_msgs/msg/PoseArray'
             '[gz.msgs.Pose_V',
+        ],
+        remappings=[
+            ('/world/airspeeder_test/clock', '/clock'),
         ],
         output='screen'
     )
@@ -65,6 +72,7 @@ def generate_launch_description():
         executable='gazebo_state_adapter',
         name='vehicle_1_state_adapter',
         parameters=[{
+            'use_sim_time': True,            
             'input_pose_topic': '/test_vehicle_1/pose',
             'output_state_topic': '/vehicle_1/state',
             'vehicle_name': 'vehicle_1',
@@ -81,6 +89,7 @@ def generate_launch_description():
         executable='gazebo_state_adapter',
         name='vehicle_2_state_adapter',
         parameters=[{
+            'use_sim_time': True,
             'input_pose_topic': '/test_vehicle_2/pose',
             'output_state_topic': '/vehicle_2/state',
             'vehicle_name': 'vehicle_2',
@@ -97,6 +106,7 @@ def generate_launch_description():
         executable='trajectory_predictor',
         name='vehicle_1_trajectory_predictor',
         parameters=[{
+            'use_sim_time': True,
             'input_state_topic': '/vehicle_1/state',
             'output_trajectory_topic':
                 '/vehicle_1/predicted_trajectory',
@@ -116,6 +126,7 @@ def generate_launch_description():
         executable='trajectory_predictor',
         name='vehicle_2_trajectory_predictor',
         parameters=[{
+            'use_sim_time': True,
             'input_state_topic': '/vehicle_2/state',
             'output_trajectory_topic':
                 '/vehicle_2/predicted_trajectory',

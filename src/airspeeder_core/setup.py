@@ -40,6 +40,7 @@ setup(
         'vehicle_state_listener = airspeeder_core.vehicle_state_listener:main',
         'gazebo_state_adapter = airspeeder_core.gazebo_state_adapter:main',
         'trajectory_predictor = airspeeder_core.trajectory_predictor:main',
+        'collision_risk_node = airspeeder_core.collision_risk_node:main',
     ],
 },
 )

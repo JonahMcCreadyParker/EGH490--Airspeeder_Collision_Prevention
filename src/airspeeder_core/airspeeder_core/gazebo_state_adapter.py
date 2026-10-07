@@ -1,6 +1,9 @@
+"""Estimate vehicle velocity from timestamped Gazebo pose samples."""
+
 import math
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 
 from geometry_msgs.msg import PoseArray
@@ -8,181 +11,106 @@ from airspeeder_interfaces.msg import VehicleState
 
 
 class GazeboStateAdapter(Node):
-
     def __init__(self):
         super().__init__('gazebo_state_adapter')
+        self.declare_parameter('input_pose_topic', '/test_vehicle_1/pose')
+        self.declare_parameter('output_state_topic', '/vehicle_1/state')
+        self.declare_parameter('vehicle_name', 'vehicle_1')
+        self.declare_parameter('max_sample_gap', 1.0)
 
-        # ---------------------------------------------------------
-        # ROS parameters
-        # ---------------------------------------------------------
+        self.vehicle_name = self.get_parameter('vehicle_name').value
+        self.max_sample_gap = float(self.get_parameter('max_sample_gap').value)
+        if not math.isfinite(self.max_sample_gap) or self.max_sample_gap <= 0:
+            raise ValueError('max_sample_gap must be finite and positive.')
 
-        self.declare_parameter(
-            'input_pose_topic',
-            '/test_vehicle_1/pose'
-        )
-
-        self.declare_parameter(
-            'output_state_topic',
-            '/vehicle_1/state'
-        )
-
-        self.declare_parameter(
-            'vehicle_name',
-            'vehicle_1'
-        )
-
-        self.input_pose_topic = (
-            self.get_parameter('input_pose_topic')
-            .get_parameter_value()
-            .string_value
-        )
-
-        self.output_state_topic = (
-            self.get_parameter('output_state_topic')
-            .get_parameter_value()
-            .string_value
-        )
-
-        self.vehicle_name = (
-            self.get_parameter('vehicle_name')
-            .get_parameter_value()
-            .string_value
-        )
-
-        # ---------------------------------------------------------
-        # Subscriber and publisher
-        # ---------------------------------------------------------
+        self.previous_position = None
+        self.previous_stamp_ns = None
+        self.heading = 0.0
+        self.last_log_ns = None
 
         self.subscription = self.create_subscription(
-            PoseArray,
-            self.input_pose_topic,
-            self.pose_callback,
-            10
-        )
-
+            PoseArray, self.get_parameter('input_pose_topic').value,
+            self.pose_callback, 10)
         self.publisher = self.create_publisher(
-            VehicleState,
-            self.output_state_topic,
-            10
-        )
-
-        # Previous values used to estimate velocity
-        self.previous_position = None
-        self.previous_time = None
-
+            VehicleState, self.get_parameter('output_state_topic').value, 10)
         self.get_logger().info(
-            f'{self.vehicle_name} adapter started'
-        )
-
-        self.get_logger().info(
-            f'Input topic: {self.input_pose_topic}'
-        )
-
-        self.get_logger().info(
-            f'Output topic: {self.output_state_topic}'
-        )
+            f'{self.vehicle_name}: waiting for two timestamped pose samples.')
 
     def pose_callback(self, msg):
-
         if not msg.poses:
             return
 
-        pose = msg.poses[0]
+        stamp = msg.header.stamp
+        position = msg.poses[0].position
+        current_position = (position.x, position.y, position.z)
+        if (stamp.sec < 0 or not 0 <= stamp.nanosec < 1_000_000_000
+                or not all(math.isfinite(v) for v in current_position)):
+            self.previous_position = None
+            self.previous_stamp_ns = None
+            self.get_logger().warning('Invalid pose or timestamp; estimate reset.')
+            return
 
-        current_time = self.get_clock().now()
+        stamp_ns = stamp.sec * 1_000_000_000 + stamp.nanosec
+        if self.previous_stamp_ns is None:
+            # One position cannot establish velocity. Do not publish zero
+            # velocity as though it had been measured.
+            self.previous_position = current_position
+            self.previous_stamp_ns = stamp_ns
+            return
 
-        x = pose.position.x
-        y = pose.position.y
-        z = pose.position.z
+        if stamp_ns == self.previous_stamp_ns:
+            # Duplicate means the same timestamp, not the same position.
+            return
 
-        vx = 0.0
-        vy = 0.0
-        vz = 0.0
-        heading = 0.0
+        dt = (stamp_ns - self.previous_stamp_ns) / 1e9
+        if dt < 0.0 or dt > self.max_sample_gap:
+            # Reinitialise after a backward timestamp or a long sample gap.
+            self.previous_position = current_position
+            self.previous_stamp_ns = stamp_ns
+            self.heading = 0.0
+            self.last_log_ns = None
+            self.get_logger().warning(
+                'Timestamp moved backwards or sample gap too large; '
+                'waiting for another pose sample.')
+            return
 
-        # ---------------------------------------------------------
-        # Velocity estimation
-        # ---------------------------------------------------------
+        velocity = tuple(
+            (current_position[i] - self.previous_position[i]) / dt
+            for i in range(3))
+        if math.hypot(velocity[0], velocity[1]) > 1e-6:
+            # Preserve the existing meaning: horizontal course, in radians.
+            self.heading = math.atan2(velocity[1], velocity[0])
 
-        if (
-            self.previous_position is not None
-            and self.previous_time is not None
-        ):
+        state = VehicleState()
+        state.stamp = stamp
+        state.position.x, state.position.y, state.position.z = current_position
+        state.velocity.x, state.velocity.y, state.velocity.z = velocity
+        state.heading = self.heading
+        self.publisher.publish(state)
 
-            dx = x - self.previous_position[0]
-            dy = y - self.previous_position[1]
-            dz = z - self.previous_position[2]
-
-            displacement = math.sqrt(
-                dx**2 + dy**2 + dz**2
-            )
-
-            # Ignore duplicate pose samples
-            if displacement < 1e-6:
-                return
-
-            dt = (
-                current_time - self.previous_time
-            ).nanoseconds / 1e9
-
-            if dt > 0.0:
-
-                vx = dx / dt
-                vy = dy / dt
-                vz = dz / dt
-
-                if abs(vx) > 1e-6 or abs(vy) > 1e-6:
-                    heading = math.atan2(vy, vx)
-
-        # ---------------------------------------------------------
-        # Publish VehicleState
-        # ---------------------------------------------------------
-
-        state_msg = VehicleState()
-
-        state_msg.stamp = current_time.to_msg()
-
-        state_msg.position.x = x
-        state_msg.position.y = y
-        state_msg.position.z = z
-
-        state_msg.velocity.x = vx
-        state_msg.velocity.y = vy
-        state_msg.velocity.z = vz
-
-        state_msg.heading = heading
-
-        self.publisher.publish(state_msg)
-
-        speed = math.sqrt(
-            vx**2 + vy**2 + vz**2
-        )
-
-        self.get_logger().info(
-            f'{self.vehicle_name} | '
-            f'Position: '
-            f'x={x:.2f}, y={y:.2f}, z={z:.2f} | '
-            f'Velocity: '
-            f'vx={vx:.2f}, vy={vy:.2f}, vz={vz:.2f} | '
-            f'Speed={speed:.2f} m/s | '
-            f'Heading={math.degrees(heading):.1f} deg'
-        )
-
-        self.previous_position = (x, y, z)
-        self.previous_time = current_time
+        self.previous_position = current_position
+        self.previous_stamp_ns = stamp_ns
+        if self.last_log_ns is None or stamp_ns - self.last_log_ns >= 1_000_000_000:
+            self.last_log_ns = stamp_ns
+            self.get_logger().info(
+                f'{self.vehicle_name} | sim_time={stamp_ns / 1e9:.2f} s | '
+                f'Velocity=({velocity[0]:.2f}, {velocity[1]:.2f}, '
+                f'{velocity[2]:.2f}) m/s')
 
 
 def main(args=None):
-
     rclpy.init(args=args)
-
-    node = GazeboStateAdapter()
-
-    rclpy.spin(node)
-
-    node.destroy_node()
-
-    rclpy.shutdown()
+    node = None
+    try:
+        node = GazeboStateAdapter()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':
