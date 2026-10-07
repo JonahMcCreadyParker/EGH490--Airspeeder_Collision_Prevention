@@ -1,0 +1,243 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+
+  <world name="airspeeder_test">
+  
+    <!-- Bend racetrack environment -->
+    <include>
+      <uri>model://bend_track</uri>
+      <name>bend_track</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- =========================
+         Core Gazebo systems
+         ========================= -->
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+
+
+    <!-- =========================
+         Lighting
+         ========================= -->
+
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+
+    <!-- =========================
+         Ground plane
+         ========================= -->
+
+    <model name="ground_plane">
+
+      <static>true</static>
+
+      <link name="link">
+
+        <!-- Retain the physical floor without rendering it. -->
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+
+      </link>
+
+    </model>
+
+
+    <!-- ============================================================
+         VEHICLE 1
+         Starts at (0, 0, 1)
+         Travels in +X at approximately 1.0 m/s
+         ============================================================ -->
+
+    <model name="test_vehicle_1">
+
+      <pose>0 0 1 0 0 0</pose>
+
+      <static>false</static>
+
+      <link name="body">
+
+        <inertial>
+          <mass>10.0</mass>
+
+          <inertia>
+            <ixx>1.0</ixx>
+            <iyy>1.0</iyy>
+            <izz>1.0</izz>
+
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.5 0.8 0.3</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+
+          <geometry>
+            <box>
+              <size>1.5 0.8 0.3</size>
+            </box>
+          </geometry>
+
+          <material>
+            <ambient>0.1 0.3 0.8 1</ambient>
+            <diffuse>0.1 0.3 0.8 1</diffuse>
+          </material>
+
+        </visual>
+
+      </link>
+
+
+      <!-- Vehicle 1 motion -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+
+        <initial_linear>1.0 0.0 0.0</initial_linear>
+        <initial_angular>0.0 0.0 0.0</initial_angular>
+
+      </plugin>
+
+
+      <!-- Vehicle 1 pose output -->
+      <plugin
+        filename="gz-sim-pose-publisher-system"
+        name="gz::sim::systems::PosePublisher">
+
+        <publish_model_pose>true</publish_model_pose>
+
+        <publish_link_pose>false</publish_link_pose>
+        <publish_visual_pose>false</publish_visual_pose>
+        <publish_collision_pose>false</publish_collision_pose>
+
+        <use_pose_vector_msg>true</use_pose_vector_msg>
+
+        <update_frequency>10</update_frequency>
+
+        <topic>/test_vehicle_1/pose</topic>
+
+      </plugin>
+
+    </model>
+
+
+    <!-- ============================================================
+         VEHICLE 2
+         Starts at (8, 4, 1)
+         Travels diagonally toward Vehicle 1's path
+         ============================================================ -->
+
+    <model name="test_vehicle_2">
+
+      <pose>8 4 1 0 0 0</pose>
+
+      <static>false</static>
+
+      <link name="body">
+
+        <inertial>
+          <mass>10.0</mass>
+
+          <inertia>
+            <ixx>1.0</ixx>
+            <iyy>1.0</iyy>
+            <izz>1.0</izz>
+
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.5 0.8 0.3</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+
+          <geometry>
+            <box>
+              <size>1.5 0.8 0.3</size>
+            </box>
+          </geometry>
+
+          <material>
+            <ambient>0.8 0.2 0.1 1</ambient>
+            <diffuse>0.8 0.2 0.1 1</diffuse>
+          </material>
+
+        </visual>
+
+      </link>
+
+
+      <!-- Vehicle 2 motion -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+
+        <initial_linear>-0.8 -0.4 0.0</initial_linear>
+        <initial_angular>0.0 0.0 0.0</initial_angular>
+
+      </plugin>
+
+
+      <!-- Vehicle 2 pose output -->
+      <plugin
+        filename="gz-sim-pose-publisher-system"
+        name="gz::sim::systems::PosePublisher">
+
+        <publish_model_pose>true</publish_model_pose>
+
+        <publish_link_pose>false</publish_link_pose>
+        <publish_visual_pose>false</publish_visual_pose>
+        <publish_collision_pose>false</publish_collision_pose>
+
+        <use_pose_vector_msg>true</use_pose_vector_msg>
+
+        <update_frequency>10</update_frequency>
+
+        <topic>/test_vehicle_2/pose</topic>
+
+      </plugin>
+
+    </model>
+
+  </world>
+
+</sdf>

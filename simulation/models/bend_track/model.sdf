@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="bend_track">
+    <static>true</static>
+
+    <link name="track_link">
+      <visual name="track_visual">
+        <geometry>
+          <mesh>
+            <uri>model://bend_track/meshes/bend.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>
