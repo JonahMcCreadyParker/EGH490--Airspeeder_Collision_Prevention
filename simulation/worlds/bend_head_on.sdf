@@ -79,6 +79,9 @@
 
       <link name="body">
 
+        <!-- Prescribed-motion benchmark: prevent gravity-induced drift. -->
+        <gravity>false</gravity>
+
         <inertial>
           <mass>10.0</mass>
 
@@ -165,6 +168,9 @@
       <static>false</static>
 
       <link name="body">
+
+        <!-- Prescribed-motion benchmark: prevent gravity-induced drift. -->
+        <gravity>false</gravity>
 
         <inertial>
           <mass>10.0</mass>

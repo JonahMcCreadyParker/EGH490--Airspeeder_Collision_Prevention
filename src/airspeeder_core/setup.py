@@ -41,6 +41,8 @@ setup(
         'gazebo_state_adapter = airspeeder_core.gazebo_state_adapter:main',
         'trajectory_predictor = airspeeder_core.trajectory_predictor:main',
         'collision_risk_node = airspeeder_core.collision_risk_node:main',
+        'acceleration_controller = airspeeder_core.acceleration_controller:main',
+        'prediction_error_recorder = airspeeder_core.prediction_error_recorder:main',
     ],
 },
 )

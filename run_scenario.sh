@@ -12,6 +12,7 @@ scenario_names=(
   "Vertical clearance"
   "Parallel flight at equal speeds"
   "Original Bend baseline"
+  "Straight-line acceleration (CV baseline)"
 )
 
 world_files=(
@@ -23,6 +24,7 @@ world_files=(
   "bend_vertical_clear.sdf"
   "bend_parallel_equal_speed.sdf"
   "bend_track.sdf"
+  "bend_straight_acceleration.sdf"
 )
 
 # Display each scenario beside its selection number.
@@ -48,7 +50,7 @@ while true; do
     0|q|Q)
       exit 0
       ;;
-    [1-8])
+    [1-9])
       index=$((selection - 1))
       world_path="$workspace_dir/simulation/worlds/${world_files[$index]}"
 
@@ -61,7 +63,7 @@ while true; do
       break
       ;;
     *)
-      printf 'Enter a number from 1 to 8, or 0 to exit.\n'
+      printf 'Enter a number from 1 to 9, or 0 to exit.\n'
       ;;
   esac
 done
@@ -84,6 +86,23 @@ source "$workspace_dir/install/setup.bash" || exit 1
 printf '\nStarting: %s\n' "${scenario_names[$index]}"
 printf 'World: %s\n\n' "$world_path"
 
+# Only menu option 9 enables the command bridge and acceleration controller.
+enable_acceleration=false
+record_prediction_errors=false
+evaluation_start=0.0
+evaluation_end=0.0
+if [[ "$selection" == 9 ]]; then
+  enable_acceleration=true
+  record_prediction_errors=true
+  evaluation_start=2.0
+  evaluation_end=6.0
+fi
+
 # The shared launch file handles Gazebo, the GUI and the ROS nodes.
 exec ros2 launch airspeeder_core two_vehicle_sim.launch.py \
-  "world:=$world_path"
+  "world:=$world_path" \
+  "enable_acceleration:=$enable_acceleration" \
+  "record_prediction_errors:=$record_prediction_errors" \
+  "evaluation_start:=$evaluation_start" \
+  "evaluation_end:=$evaluation_end" \
+  "scenario_name:=${scenario_names[$index]}"

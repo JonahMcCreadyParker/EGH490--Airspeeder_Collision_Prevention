@@ -4,9 +4,11 @@ from launch import LaunchDescription
 from launch.actions import AppendEnvironmentVariable
 from launch.actions import DeclareLaunchArgument
 from launch.actions import ExecuteProcess
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -21,6 +23,8 @@ def generate_launch_description():
     )
 
     world = LaunchConfiguration('world')
+    enable_acceleration = LaunchConfiguration('enable_acceleration')
+    record_prediction_errors = LaunchConfiguration('record_prediction_errors')
 
     # ---------------------------------------------------------
     # Gazebo
@@ -66,6 +70,32 @@ def generate_launch_description():
         remappings=[
             ('/world/airspeeder_test/clock', '/clock'),
         ],
+        output='screen'
+    )
+
+    # ---------------------------------------------------------
+    # Acceleration scenario: optional command bridge and controller
+    # ---------------------------------------------------------
+
+    acceleration_command_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='acceleration_command_bridge',
+        arguments=[
+            '/test_vehicle_1/cmd_vel'
+            '@geometry_msgs/msg/Twist'
+            ']gz.msgs.Twist',
+        ],
+        condition=IfCondition(enable_acceleration),
+        output='screen'
+    )
+
+    acceleration_controller = Node(
+        package='airspeeder_core',
+        executable='acceleration_controller',
+        name='acceleration_controller',
+        parameters=[{'use_sim_time': True}],
+        condition=IfCondition(enable_acceleration),
         output='screen'
     )
 
@@ -144,6 +174,27 @@ def generate_launch_description():
     )
 
     # ---------------------------------------------------------
+    # Optional future-position error recorder (simulation timestamps)
+    # ---------------------------------------------------------
+
+    prediction_error_recorder = Node(
+        package='airspeeder_core',
+        executable='prediction_error_recorder',
+        name='prediction_error_recorder',
+        parameters=[{
+            'use_sim_time': True,
+            'output_dir': LaunchConfiguration('prediction_error_output_dir'),
+            'scenario_name': LaunchConfiguration('scenario_name'),
+            'evaluation_start': ParameterValue(
+                LaunchConfiguration('evaluation_start'), value_type=float),
+            'evaluation_end': ParameterValue(
+                LaunchConfiguration('evaluation_end'), value_type=float),
+        }],
+        condition=IfCondition(record_prediction_errors),
+        output='screen'
+    )
+
+    # ---------------------------------------------------------
     # Launch description
     # ---------------------------------------------------------
 
@@ -162,12 +213,43 @@ def generate_launch_description():
             description='Path to the Gazebo world file'
         ),
 
+        DeclareLaunchArgument(
+            'enable_acceleration',
+            default_value='false',
+            description='Enable the simulation-time straight acceleration controller'
+        ),
+
+        DeclareLaunchArgument(
+            'record_prediction_errors', default_value='false',
+            description='Record predicted positions against future measured states'
+        ),
+        DeclareLaunchArgument(
+            'prediction_error_output_dir',
+            default_value=os.path.expanduser('~/.ros/airspeeder/prediction_errors'),
+            description='Parent directory for unique CSV result folders'
+        ),
+        DeclareLaunchArgument(
+            'evaluation_start', default_value='0.0',
+            description='Inclusive simulation-time start for prediction issuance'
+        ),
+        DeclareLaunchArgument(
+            'evaluation_end', default_value='0.0',
+            description='Exclusive issuance end; zero means unbounded'
+        ),
+        DeclareLaunchArgument(
+            'scenario_name', default_value='manual',
+            description='Scenario label saved in evaluation metadata'
+        ),
+
         gazebo,
         bridge,
+        acceleration_command_bridge,
+        acceleration_controller,
 
         vehicle_1_state_adapter,
         vehicle_2_state_adapter,
 
         vehicle_1_trajectory_predictor,
         vehicle_2_trajectory_predictor,
+        prediction_error_recorder,
     ])
