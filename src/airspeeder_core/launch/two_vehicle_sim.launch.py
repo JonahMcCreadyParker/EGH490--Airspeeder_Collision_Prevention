@@ -1,6 +1,7 @@
 import os
 
 from launch import LaunchDescription
+from launch.actions import AppendEnvironmentVariable
 from launch.actions import DeclareLaunchArgument
 from launch.actions import ExecuteProcess
 from launch.substitutions import LaunchConfiguration
@@ -16,7 +17,7 @@ def generate_launch_description():
 
     default_world = os.path.expanduser(
         '~/development/airspeeder_ws/'
-        'simulation/worlds/simple_vehicle.sdf'
+        'simulation/worlds/bend_track.sdf'
     )
 
     world = LaunchConfiguration('world')
@@ -142,6 +143,13 @@ def generate_launch_description():
     # ---------------------------------------------------------
 
     return LaunchDescription([
+
+        AppendEnvironmentVariable(
+            name='GZ_SIM_RESOURCE_PATH',
+            value=os.path.expanduser(
+                '~/development/airspeeder_ws/simulation/models'
+            ),
+        ),
 
         DeclareLaunchArgument(
             'world',
