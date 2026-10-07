@@ -17,7 +17,7 @@ def generate_launch_description():
 
     default_world = os.path.expanduser(
         '~/development/airspeeder_ws/'
-        'simulation/worlds/bend_track.sdf'
+        'simulation/worlds/bend_parallel_equal_speed.sdf'
     )
 
     world = LaunchConfiguration('world')
