@@ -1,0 +1,1798 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="bend_px4">
+    <physics type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic" />
+    <scene>
+      <grid>false</grid>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>1 1</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode />
+            </friction>
+            <bounce />
+            <contact />
+          </surface>
+        </collision>
+        <pose>0 0 0 0 -0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 -0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <pose>0 0 0 0 -0 0</pose>
+      <self_collide>false</self_collide>
+    </model>
+    <light name="sunUTC" type="directional">
+      <pose>0 0 500 0 -0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1</intensity>
+      <direction>0.001 0.625 -0.78</direction>
+      <diffuse>0.904 0.904 0.904 1</diffuse>
+      <specular>0.271 0.271 0.271 1</specular>
+      <attenuation>
+        <range>2000</range>
+        <linear>0</linear>
+        <constant>1</constant>
+        <quadratic>0</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg> 8.546163739800146</longitude_deg>
+      <elevation>0</elevation>
+    </spherical_coordinates>
+    <include>
+      <uri>model://bend_track</uri>
+      <name>bend_track</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <model name="px4_takeoff_pad">
+      <static>true</static>
+      <pose>-450 -40 19.75 0 0 0</pose>
+      <link name="pad_link">
+        <collision name="pad_collision">
+          <geometry>
+            <box>
+              <size>12 12 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pad_visual">
+          <geometry>
+            <box>
+              <size>12 12 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.1 0.5 0.15 1</ambient>
+            <diffuse>0.1 0.5 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="bend_route_preview">
+      <static>true</static>
+      <link name="route">
+        <visual name="segment_0">
+          <pose>-457.5276336669922 233.02688789367676 40.0 0 1.5707963267948966 1.571325082785235</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>566.0189351731891</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_1">
+          <pose>-459.9295196533203 542.1249084472656 40.0 0 1.5707963267948966 1.656913377002157</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>52.3712615421812</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_2">
+          <pose>-455.80039978027344 578.3486328125 40.0 0 1.5707963267948966 1.0088759225285047</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>23.95351247606661</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_3">
+          <pose>-437.03163146972656 591.299072265625 40.0 0 1.5707963267948966 0.22347569604675402</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>25.40659516047359</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_4">
+          <pose>-391.04815673828125 598.618896484375 40.0 0 1.5707963267948966 0.13328378735232616</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>67.79340807597364</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_5">
+          <pose>-344.68931579589844 608.7540283203125 40.0 0 1.5707963267948966 0.4154908302460539</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>27.899259273024615</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_6">
+          <pose>-319.5392303466797 629.3995971679688 40.0 0 1.5707963267948966 0.8809971890812376</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>38.93041876211218</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_7">
+          <pose>-298.89366149902344 663.7463684082031 40.0 0 1.5707963267948966 1.1670767497842671</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>42.04368910966056</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_8">
+          <pose>-280.3125915527344 693.5886840820312 40.0 0 1.5707963267948966 0.7944067175561459</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>29.463949328485025</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_9">
+          <pose>-252.15943908691406 706.726806640625 40.0 0 1.5707963267948966 0.14631505877080944</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>36.04582343679297</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_10">
+          <pose>-224.0062713623047 699.9700622558594 40.0 0 1.5707963267948966 -0.7378138829424447</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>27.90177076297257</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_11">
+          <pose>-206.36363220214844 679.1367492675781 40.0 0 1.5707963267948966 -1.001948949156734</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>27.177779455092722</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_12">
+          <pose>-190.03482055664062 618.3259582519531 40.0 0 1.5707963267948966 -1.3902737775187584</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>100.35445303761325</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_13">
+          <pose>-187.78256225585938 526.3590087890625 40.0 0 1.5707963267948966 -1.7280765092337418</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>86.27510317687465</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_14">
+          <pose>-214.2837905883789 424.5571594238281 40.0 0 1.5707963267948966 -1.892732885032339</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>124.80544028470877</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_15">
+          <pose>-236.28053283691406 341.4865264892578 40.0 0 1.5707963267948966 -1.6648577646220337</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>47.95977920592287</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_16">
+          <pose>-233.35260772705078 295.5405731201172 40.0 0 1.5707963267948966 -1.3402743005440882</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>45.34359726932322</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_17">
+          <pose>-154.74920654296875 167.61274909973145 40.0 0 1.5707963267948966 -0.9643679723447668</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>257.65411036785304</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_18">
+          <pose>-73.44308471679688 49.82004928588867 40.0 0 1.5707963267948966 -0.987159508446003</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>28.609843465759194</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_19">
+          <pose>-45.06471252441406 33.378604888916016 40.0 0 1.5707963267948966 -0.21634079404635842</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>41.96926240049457</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_20">
+          <pose>-11.055740356445312 37.883113861083984 40.0 0 1.5707963267948966 0.5880029944074906</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>32.48242958758781</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_21">
+          <pose>5.160491943359375 62.20743751525879 40.0 0 1.5707963267948966 1.3961224866350315</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>31.10392661953673</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_22">
+          <pose>4.259613037109375 94.41463470458984 40.0 0 1.5707963267948966 1.7809792129767628</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>34.54398498706301</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_23">
+          <pose>-9.25390625 139.2344512939453 40.0 0 1.5707963267948966 1.9117752959448993</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>59.268061723125236</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_24">
+          <pose>-18.262924194335938 209.50473022460938 40.0 0 1.5707963267948966 1.5495231017130715</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>84.70385802995037</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_25">
+          <pose>-4.07373046875 287.6578826904297 40.0 0 1.5707963267948966 1.2154759804601865</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>76.39352724503415</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_26">
+          <pose>34.21458435058594 356.3516845703125 40.0 0 1.5707963267948966 0.9207535936425415</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>82.6145789296045</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_27">
+          <pose>95.70108032226562 400.0454864501953 40.0 0 1.5707963267948966 0.2880553758557587</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>76.10878548801183</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_28">
+          <pose>178.35870361328125 413.5590057373047 40.0 0 1.5707963267948966 0.05847012199368352</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>92.50035815278858</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_29">
+          <pose>245.92626953125 407.9283905029297 40.0 0 1.5707963267948966 -0.3713985285311965</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>45.92390625420404</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_30">
+          <pose>293.6740417480469 378.1986541748047 40.0 0 1.5707963267948966 -0.6819950141908596</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>67.88813935897554</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_31">
+          <pose>329.7100830078125 334.05450439453125 40.0 0 1.5707963267948966 -1.1682964981252117</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>49.44706336938856</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_32">
+          <pose>339.394775390625 288.3337860107422 40.0 0 1.5707963267948966 -1.5707963267948966</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>45.945953369140625</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_33">
+          <pose>340.5209045410156 206.80223846435547 40.0 0 1.5707963267948966 -1.551567880108085</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>117.13879610516292</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_34">
+          <pose>358.7641296386719 128.1986312866211 40.0 0 1.5707963267948966 -0.8640240163647733</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>52.718059697768375</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_35">
+          <pose>396.1515197753906 89.68510437011719 40.0 0 1.5707963267948966 -0.7389200411868856</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>54.844141768867466</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_36">
+          <pose>419.8002014160156 56.802202224731445 40.0 0 1.5707963267948966 -1.340576098638287</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>29.610049777269438</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_37">
+          <pose>416.6470642089844 25.72112274169922 40.0 0 1.5707963267948966 -1.9442930894871322</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>35.80159965834041</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_38">
+          <pose>397.2776794433594 -3.1077136993408203 40.0 0 1.5707963267948966 -2.3832155451639703</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>35.36829059077748</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_39">
+          <pose>181.51193237304688 -102.65726470947266 40.0 0 1.5707963267948966 -2.7349607544431325</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>441.88813936880047</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_40">
+          <pose>-39.208740234375 -185.99059295654297 40.0 0 1.5707963267948966 2.9175689085144034</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>36.49759317748611</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_41">
+          <pose>-80.42495727539062 -156.03564453125 40.0 0 1.5707963267948966 2.3060086546327483</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>69.84306570975717</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_42">
+          <pose>-156.10062408447266 -48.82842826843262 40.0 0 1.5707963267948966 2.1419935549160773</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>193.29784394742947</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_43">
+          <pose>-217.3618621826172 40.585994720458984 40.0 0 1.5707963267948966 2.4087776453793595</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>24.240744992566775</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_44">
+          <pose>-244.16365814208984 47.56797409057617 40.0 0 1.5707963267948966 -3.0783860811842807</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>35.65678853563282</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_45">
+          <pose>-295.51499938964844 18.51392364501953 40.0 0 1.5707963267948966 -2.4475147066471457</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>87.3188491933768</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_46">
+          <pose>-334.9294128417969 -22.70229721069336 40.0 0 1.5707963267948966 -1.9858715657141752</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>29.04271770685378</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_47">
+          <pose>-328.84832763671875 -56.71130561828613 40.0 0 1.5707963267948966 -1.048144967288665</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>47.82630585439687</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_48">
+          <pose>-283.1276092529297 -101.75634765625 40.0 0 1.5707963267948966 -0.6240233028415116</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>83.2590121018438</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_49">
+          <pose>-232.0014877319336 -153.3329315185547 40.0 0 1.5707963267948966 -1.0040669100096262</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>64.60473105085552</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_50">
+          <pose>-186.95641326904297 -329.90950775146484 40.0 0 1.5707963267948966 -1.387361341656547</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>303.74458123146286</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_51">
+          <pose>-161.05540466308594 -489.14373779296875 40.0 0 1.5707963267948966 -1.7506410192021793</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>20.14472876726645</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_52">
+          <pose>-173.8931427001953 -504.0086212158203 40.0 0 1.5707963267948966 -2.719586050313055</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>24.194677977737697</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_53">
+          <pose>-311.28053283691406 -481.03565979003906 40.0 0 1.5707963267948966 2.924056408880965</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>258.80213790501364</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_54">
+          <pose>-446.6408996582031 -440.04466247558594 40.0 0 1.5707963267948966 2.174545278046294</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>31.73677901009575</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_55">
+          <pose>-456.4519348144531 -241.10918998718262 40.0 0 1.5707963267948966 1.5751112625194004</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>371.74827655034557</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_56">
+          <pose>-457.31597900390625 -52.60966110229492 40.0 0 1.5707963267948966 1.5943963841400361</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>5.25570549140705</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="point_0">
+          <pose>-457.37799072265625 -49.982540130615234 40.2 0 0 0</pose>
+          <material>
+            <ambient>0.1 1 0.1 1</ambient>
+            <diffuse>0.1 1 0.1 1</diffuse>
+            <emissive>0.1 1 0.1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_1">
+          <pose>-457.6772766113281 516.0363159179688 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_2">
+          <pose>-462.1817626953125 568.2135009765625 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_3">
+          <pose>-449.4190368652344 588.4837646484375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_4">
+          <pose>-424.64422607421875 594.1143798828125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_5">
+          <pose>-357.45208740234375 603.1234130859375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_6">
+          <pose>-331.9265441894531 614.3846435546875 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_7">
+          <pose>-307.15191650390625 644.41455078125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_8">
+          <pose>-290.6354064941406 683.0781860351562 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_9">
+          <pose>-269.9897766113281 704.0991821289062 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_10">
+          <pose>-234.3291015625 709.3544311523438 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_11">
+          <pose>-213.68344116210938 690.585693359375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_12">
+          <pose>-199.0438232421875 667.6878051757812 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_13">
+          <pose>-181.02581787109375 568.964111328125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_14">
+          <pose>-194.539306640625 483.75390625 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_15">
+          <pose>-234.0282745361328 365.36041259765625 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_16">
+          <pose>-238.5327911376953 317.6126403808594 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_17">
+          <pose>-228.17242431640625 273.468505859375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_18">
+          <pose>-81.32598876953125 61.75699234008789 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_19">
+          <pose>-65.5601806640625 37.88310623168945 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_20">
+          <pose>-24.569244384765625 28.874103546142578 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_21">
+          <pose>2.457763671875 46.89212417602539 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_22">
+          <pose>7.86322021484375 77.52275085449219 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_23">
+          <pose>0.656005859375 111.3065185546875 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_24">
+          <pose>-19.163818359375 167.16238403320312 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_25">
+          <pose>-17.362030029296875 251.84707641601562 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_26">
+          <pose>9.214569091796875 323.46868896484375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_27">
+          <pose>59.214599609375 389.23468017578125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_28">
+          <pose>132.18756103515625 410.8562927246094 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_29">
+          <pose>224.52984619140625 416.26171875 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_30">
+          <pose>267.32269287109375 399.5950622558594 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_31">
+          <pose>320.025390625 356.80224609375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_32">
+          <pose>339.394775390625 311.3067626953125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_33">
+          <pose>339.394775390625 265.3608093261719 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_34">
+          <pose>341.64703369140625 148.24366760253906 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_35">
+          <pose>375.8812255859375 108.15359497070312 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_36">
+          <pose>416.42181396484375 71.21661376953125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_37">
+          <pose>423.1785888671875 42.38779067993164 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_38">
+          <pose>410.11553955078125 9.054454803466797 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_39">
+          <pose>384.4398193359375 -15.269882202148438 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_40">
+          <pose>-21.41595458984375 -190.04464721679688 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_41">
+          <pose>-57.00152587890625 -181.93653869628906 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_42">
+          <pose>-103.848388671875 -130.13475036621094 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_43">
+          <pose>-208.3528594970703 32.4778938293457 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_44">
+          <pose>-226.37086486816406 48.694095611572266 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_45">
+          <pose>-261.9564514160156 46.44185256958008 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_46">
+          <pose>-329.07354736328125 -9.414005279541016 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_47">
+          <pose>-340.7852783203125 -35.9905891418457 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_48">
+          <pose>-316.911376953125 -77.43202209472656 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_49">
+          <pose>-249.34384155273438 -126.08067321777344 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_50">
+          <pose>-214.6591339111328 -180.58518981933594 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_51">
+          <pose>-159.25369262695312 -479.23382568359375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_52">
+          <pose>-162.85711669921875 -499.05364990234375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_53">
+          <pose>-184.92916870117188 -508.9635925292969 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_54">
+          <pose>-437.63189697265625 -453.10772705078125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_55">
+          <pose>-455.64990234375 -426.9815979003906 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_56">
+          <pose>-457.25396728515625 -55.23678207397461 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="direction_-1">
+          <pose>-455.08484741437667 341.231981692265 40.5 0 1.5707963267948966 2.0349726917860385</pose>
+          <material>
+            <ambient>1 0.1 0.6 1</ambient>
+            <diffuse>1 0.1 0.6 1</diffuse>
+            <emissive>1 0.1 0.6 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>2</radius>
+              <length>11.18033988749897</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="direction_1">
+          <pose>-460.0848467154194 341.2293379124365 40.5 0 1.5707963267948966 1.1076774737844308</pose>
+          <material>
+            <ambient>1 0.1 0.6 1</ambient>
+            <diffuse>1 0.1 0.6 1</diffuse>
+            <emissive>1 0.1 0.6 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>2</radius>
+              <length>11.18033988749892</length>
+            </cylinder>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

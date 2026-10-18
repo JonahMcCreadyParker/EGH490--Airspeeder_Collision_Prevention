@@ -1,0 +1,326 @@
+#!/usr/bin/env bash
+# Gazebo world: +X east, +Y north, +Z up.
+# PX4 uses local NED internally.
+set -Ee -o pipefail
+
+SCRIPT=$(realpath "${BASH_SOURCE[0]}")
+WORKSPACE=$(dirname "$SCRIPT")
+PX4="$HOME/development/PX4-Autopilot"
+MESSAGES="$HOME/development/px4_ros2_ws/install/setup.bash"
+QGC="$HOME/Applications/QGroundControl.AppImage"
+WORLD="$WORKSPACE/simulation/worlds/bend_px4.sdf"
+SESSION="airspeeder_px4"
+
+# Separate tmux server for this simulation.
+mux() { tmux -L airspeeder_px4 "$@"; }
+
+setup_ros() {
+    source /opt/ros/jazzy/setup.bash
+    source "$MESSAGES"
+}
+
+setup_gazebo() {
+    setup_ros
+    source "$PX4/build/px4_sitl_default/rootfs/gz_env.sh"
+    export GZ_SIM_RESOURCE_PATH="$WORKSPACE/simulation/models:${GZ_SIM_RESOURCE_PATH:-}"
+    export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
+}
+
+wait_for_service() {
+    local service=$1
+    local deadline=$((SECONDS + 120))
+
+    printf 'Waiting for %s ...\n' "$service"
+
+    until timeout 3s gz service -i --service "$service" 2>/dev/null |
+          grep -q 'Service providers'; do
+        if (( SECONDS >= deadline )); then
+            printf 'Timed out. Check the Gazebo window.\n' >&2
+            return 1
+        fi
+        sleep 1
+    done
+}
+
+worker() {
+    case "$1" in
+        agent)
+            setup_ros
+            exec MicroXRCEAgent udp4 -p 8888
+            ;;
+
+        qgc)
+            exec "$QGC"
+            ;;
+
+        gazebo)
+            setup_gazebo
+            set +m
+            gz_process_group=
+
+            cleanup_gazebo() {
+                trap '' HUP INT TERM
+                [[ -n "$gz_process_group" ]] || return 0
+
+                kill -TERM -- "-$gz_process_group" 2>/dev/null || true
+
+                for attempt in {1..50}; do
+                    kill -0 -- "-$gz_process_group" 2>/dev/null || break
+                    sleep 0.1
+                done
+
+                kill -KILL -- "-$gz_process_group" 2>/dev/null || true
+                wait "$gz_process_group" 2>/dev/null || true
+            }
+
+            trap cleanup_gazebo EXIT
+            trap 'exit 0' HUP INT TERM
+
+            setsid gz sim -r --render-engine ogre -v 3 \
+                --gui-config "$WORKSPACE/simulation/gui/bend_px4.config" \
+                "$WORLD" &
+
+            gz_process_group=$!
+            wait "$gz_process_group"
+            ;;
+
+        clock)
+            setup_ros
+            exec ros2 run ros_gz_bridge parameter_bridge \
+                '/world/bend_px4/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock' \
+                --ros-args -r /world/bend_px4/clock:=/clock
+            ;;
+
+        px4)
+            setup_gazebo
+            source "$HOME/.venvs/px4-v1.16/bin/activate"
+
+            wait_for_service /world/bend_px4/scene/info
+            wait_for_service /gui/follow
+
+            cd "$PX4"
+
+            export PX4_GZ_STANDALONE=1
+            export PX4_GZ_MODEL_POSE="-450,-40,20.5"
+            export PX4_GZ_FOLLOW=1
+            export PX4_GZ_FOLLOW_OFFSET_X=-8
+            export PX4_GZ_FOLLOW_OFFSET_Y=-8
+            export PX4_GZ_FOLLOW_OFFSET_Z=6
+
+            # Use Gazebo simulation time from startup.
+            export PX4_PARAM_UXRCE_DDS_SYNCT=0
+
+            set +m
+            px4_process_group=
+
+            cleanup_px4() {
+                trap '' HUP INT TERM
+                [[ -n "$px4_process_group" ]] || return 0
+
+                kill -TERM -- "-$px4_process_group" 2>/dev/null || true
+
+                for attempt in {1..50}; do
+                    kill -0 -- "-$px4_process_group" 2>/dev/null || break
+                    sleep 0.1
+                done
+
+                kill -KILL -- "-$px4_process_group" 2>/dev/null || true
+                wait "$px4_process_group" 2>/dev/null || true
+            }
+
+            trap cleanup_px4 EXIT
+            trap 'exit 0' HUP INT TERM
+
+            setsid make px4_sitl gz_x500 <&0 &
+            px4_process_group=$!
+            wait "$px4_process_group"            exec make px4_sitl gz_x500
+            ;;
+
+        lap)
+            setup_ros
+            cd "$WORKSPACE"
+            exec /usr/bin/python3 scripts/px4_bend_lap.py \
+                --ros-args -p use_sim_time:=true
+            ;;
+        route)
+            setup_ros
+
+            printf 'Waiting for PX4 telemetry before starting the route...\n'
+
+            timeout 180s ros2 topic echo /fmu/out/vehicle_status_v1 \
+                px4_msgs/msg/VehicleStatus \
+                --qos-reliability best_effort --once >/dev/null
+
+            cd "$WORKSPACE"
+
+            exec /usr/bin/python3 scripts/px4_short_route.py \
+                --ros-args -p use_sim_time:=true
+            ;;
+
+        *)
+            printf 'Unknown worker: %s\n' "$1" >&2
+            exit 2
+            ;;
+    esac
+}
+
+attach_session() {
+    exec tmux -L airspeeder_px4 attach-session -t "$SESSION"
+}
+
+case "${1:-}" in
+    --worker)
+        worker "${2:?Missing worker name}"
+        exit
+        ;;
+
+    stop)
+        if mux has-session -t "$SESSION" 2>/dev/null; then
+            mux kill-session -t "$SESSION"
+            printf 'PX4 test session stopped.\n'
+        else
+            printf 'No PX4 test session is running.\n'
+        fi
+        exit
+        ;;
+
+    "")
+        ;;
+
+    *)
+        printf 'Usage: %s [stop]\n' "$0" >&2
+        exit 2
+        ;;
+esac
+
+command -v tmux >/dev/null || {
+    printf 'Install tmux first: sudo apt install tmux\n' >&2
+    exit 1
+}
+
+if [[ -n "${TMUX:-}" ]]; then
+    printf 'Detach from tmux with Ctrl+B then D before running this launcher.\n' >&2
+    exit 1
+fi
+
+if mux has-session -t "$SESSION" 2>/dev/null; then
+    printf 'Reconnecting to the existing PX4 test session.\n'
+    attach_session
+fi
+
+for file in "$MESSAGES" "$QGC" "$WORLD" \
+    "$PX4/build/px4_sitl_default/rootfs/gz_env.sh" \
+    "$HOME/.venvs/px4-v1.16/bin/activate"; do
+    [[ -f "$file" ]] || {
+        printf 'Missing file: %s\n' "$file" >&2
+        exit 1
+    }
+done
+
+setup_gazebo
+
+command -v MicroXRCEAgent >/dev/null || {
+    printf 'MicroXRCEAgent is not on PATH.\n' >&2
+    exit 1
+}
+
+if ss -H -lun 'sport = :8888' | grep -q .; then
+    printf 'UDP port 8888 is already in use. Stop the old Agent first.\n' >&2
+    exit 1
+fi
+
+existing_topics=$(timeout 4s gz topic -l 2>/dev/null || true)
+
+while IFS= read -r topic_name; do
+    if [[ "$topic_name" =~ ^/world/([^/]+)/clock$ ]]; then
+        world_name=${BASH_REMATCH[1]}
+
+        service_info=$(timeout 3s gz service -i \
+            --service "/world/$world_name/scene/info" \
+            2>/dev/null || true)
+
+        if [[ "$service_info" == *"Service providers"* ]]; then
+            printf 'Gazebo world %s is still running. Stop it first.\n' \
+                "$world_name" >&2
+            exit 1
+        fi
+    fi
+done <<< "$existing_topics"
+
+if pgrep -f '[/]build/px4_sitl_default/bin/px4([[:space:]]|$)' >/dev/null; then
+    printf 'An old PX4 instance is still running. Stop it first.\n' >&2
+    exit 1
+fi
+
+printf '\nAirspeeder PX4 scenario selection\n\n'
+printf '  1. Bend manual takeoff / hover / landing\n'
+printf '  2. Bend automated 10 m out-and-back flight\n'
+printf '  3. Bend complete clockwise lap (automatic flight)\n'
+printf '  0. Exit\n\n'
+
+read -r -p 'Select a scenario [1]: ' choice
+choice=${choice:-1}
+
+case "$choice" in
+    0)
+        exit
+        ;;
+    1)
+        ;;
+    2|3)
+        [[ -f "$WORKSPACE/scripts/px4_short_route.py" ]] || {
+            printf 'Missing scripts/px4_short_route.py\n' >&2
+            exit 1
+        }
+        ;;
+    *)
+        printf 'Invalid selection.\n' >&2
+        exit 2
+        ;;
+esac
+
+# Bend full-lap option v1
+route_worker=route
+if [[ "$choice" == 3 ]]; then
+    route_worker=lap
+    for file in "$WORKSPACE/scripts/px4_bend_lap.py" \
+        "$WORKSPACE/scripts/bend_lap_geometry.py" \
+        "$WORKSPACE/simulation/routes/bend_lap_path_raw.csv" \
+        "$WORKSPACE/simulation/routes/bend_lap_surface_summary.json"; do
+        [[ -f "$file" ]] || { printf 'Missing file: %s\n' "$file" >&2; exit 1; }
+    done
+fi
+
+# exec 9> /tmp/airspeeder_px4_startup.log
+# BASH_XTRACEFD=9
+# set -x
+
+trap 'status=$?; printf "Launcher failed at line %s (exit %s).\n" "$LINENO" "$status" >&2' ERR
+
+# Configure windows before starting the simulation programs.
+mux new-session -d -s "$SESSION" -n Agent bash --noprofile --norc
+mux set-option -gw remain-on-exit on
+mux set-option -gw automatic-rename off
+
+mux respawn-window -k -t "$SESSION:Agent" \
+    bash "$SCRIPT" --worker agent
+
+for item in QGC:qgc Gazebo:gazebo Clock:clock PX4:px4; do
+    name=${item%%:*}
+    role=${item#*:}
+
+    mux new-window -d -t "$SESSION:" -n "$name" \
+        bash "$SCRIPT" --worker "$role"
+done
+
+if [[ "$choice" == 2 || "$choice" == 3 ]]; then
+    mux new-window -d -t "$SESSION:" -n Route \
+        bash "$SCRIPT" --worker "$route_worker"
+
+    mux select-window -t "$SESSION:Route"
+else
+    mux select-window -t "$SESSION:PX4"
+fi
+
+trap - ERR
+attach_session

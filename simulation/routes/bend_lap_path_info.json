@@ -1,0 +1,25 @@
+{
+  "purpose": "geometry review only; flight altitude not assigned",
+  "frame": "+X east, +Y north, +Z up; Blender world coordinates",
+  "vertices": 57,
+  "direction": "clockwise viewed from +Z",
+  "order_reversed": false,
+  "source_path_closed": false,
+  "added_closing_segment_m": 7.255,
+  "lap_length_m": 4931.486,
+  "start_xyz_m": [
+    -457.37799072265625,
+    -47.982540130615234,
+    4.30640172958374
+  ],
+  "xyz_min_m": [
+    -462.1817626953125,
+    -508.9635925292969,
+    4.30640172958374
+  ],
+  "xyz_max_m": [
+    423.1785888671875,
+    709.3544311523438,
+    4.30640172958374
+  ]
+}
