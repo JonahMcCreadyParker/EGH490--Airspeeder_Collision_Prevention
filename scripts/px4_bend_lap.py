@@ -33,15 +33,15 @@ class BendLap(Node):
             "route_file": str(workspace/"simulation/routes/bend_lap_path_raw.csv"),
             "world_file": str(workspace/"simulation/worlds/bend_px4.sdf"),
             "surface_summary": str(workspace/"simulation/routes/bend_lap_surface_summary.json"),
-            "flight_z_m": 25.0, "cruise_speed_mps": 5.0,
+            "flight_z_m": 25.0, "cruise_speed_mps": 25.0,
         }
         self.options = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         self.height = float(self.options["flight_z_m"])
         self.cruise = float(self.options["cruise_speed_mps"])
         if not math.isfinite(self.height) or not 25 <= self.height <= 40:
             raise ValueError("For this reviewed setup, flight_z_m must be between 25 and 40.")
-        if not math.isfinite(self.cruise) or not 0.5 <= self.cruise <= 5:
-            raise ValueError("Initial lap cruise_speed_mps must be between 0.5 and 5.")
+        if not math.isfinite(self.cruise) or not 0.5 <= self.cruise <= 25:
+            raise ValueError("Lap cruise_speed_mps must be between 0.5 and 25.")
         surface = json.loads(Path(self.options["surface_summary"]).read_text(encoding="utf-8-sig"))
         if (surface["missing_samples"] or "shadowbox" in surface["hit_objects"]
                 or surface["sampled_min_surface_z_m"] < -20
@@ -51,7 +51,10 @@ class BendLap(Node):
         if math.dist(self.raw_route[0][:2], (-450, -40)) > 30:
             raise ValueError("The lap start is not near the reviewed takeoff pad.")
         self.world = WorldFrame.from_sdf(self.options["world_file"])
-        self.world_route = [(x, y, self.height) for x, y in rounded_lap(self.raw_route)]
+        self.world_route = [
+            (x, y, self.height)
+            for x, y in rounded_lap(self.raw_route, deviation=2.0)
+        ]
         self.samples = {}
         self.phase, self.entered, self.previous_time = "WAITING", None, None
         self.ready_since = None
@@ -178,13 +181,27 @@ class BendLap(Node):
         self.frame = LocalFrame(self.world, position.ref_lat, position.ref_lon, position.ref_alt)
         self.home = (position.x, position.y, position.z)
         self.home_world = self.frame.from_ned(self.home)
-        if math.dist(self.home_world[:2], (-450, -40)) > 3 or not 19.5 < self.home_world[2] < 21.5:
-            raise ValueError(f"Geographic frame check failed: estimated world home={self.home_world}. Expected the Bend pad near (-450,-40,20.25).")
+
+        pad_xy = self.raw_route[0][:2]
+        expected_home_z = 4.3 + 0.15/2 + 0.25
+
+        if (math.dist(self.home_world[:2], pad_xy) > 1.5
+                or abs(self.home_world[2] - expected_home_z) > 1.0):
+            raise ValueError(
+                f"Geographic frame check failed: estimated world home={self.home_world}. "
+                f"Expected the waypoint-0 pad near {(*pad_xy, expected_home_z)}."
+            )
+
         self.reset_counters = (position.xy_reset_counter, position.z_reset_counter, position.ref_timestamp)
         self.reference = self.home
         self.yaw = float(position.heading) if math.isfinite(position.heading) else 0.0
-        self.lap_plan = Trajectory([self.frame.to_ned(p) for p in self.world_route], self.cruise)
-        self.hover = self.frame.to_ned((*self.home_world[:2], self.height))
+        self.lap_plan = Trajectory(
+            [self.frame.to_ned(p) for p in self.world_route],
+            maximum_speed=self.cruise,
+            acceleration=2.0,
+            lateral_acceleration=3.5,
+        )
+        self.hover = self.lap_plan.points[0]
         self.start_log()
         self.get_logger().info(f"Aligned world home: {tuple(round(x,3) for x in self.home_world)}; lap nominal {self.lap_plan.duration/60:.1f} simulation minutes")
         self.change("PRESTREAM")
@@ -299,13 +316,9 @@ class BendLap(Node):
                 self.fail(f"{self.phase} tracking timeout.")
             elif self.settled_since is not None and now-self.settled_since >= 2:
                 if self.phase == "TAKEOFF":
-                    self.begin_plan("APPROACH", Trajectory([self.hover, self.lap_plan.points[0]], 2.0))
-                elif self.phase == "APPROACH":
                     self.begin_plan("LAP", self.lap_plan)
                 elif self.phase == "LAP":
                     self.lap_completed = True
-                    self.begin_plan("RETURN", Trajectory([self.lap_plan.points[-1], self.hover], 2.0))
-                else:
                     self.velocity = (0.0, 0.0, 0.0)
                     self.change("LAND_REQUEST")
             if self.phase == "LAP" and now-self.last_progress > 5:

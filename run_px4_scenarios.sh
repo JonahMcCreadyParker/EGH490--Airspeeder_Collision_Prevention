@@ -101,7 +101,7 @@ worker() {
             cd "$PX4"
 
             export PX4_GZ_STANDALONE=1
-            export PX4_GZ_MODEL_POSE="-450,-40,20.5"
+            export PX4_GZ_MODEL_POSE="-457.377991,-47.982540,4.875"
             export PX4_GZ_FOLLOW=1
             export PX4_GZ_FOLLOW_OFFSET_X=-8
             export PX4_GZ_FOLLOW_OFFSET_Y=-8
@@ -109,6 +109,9 @@ worker() {
 
             # Use Gazebo simulation time from startup.
             export PX4_PARAM_UXRCE_DDS_SYNCT=0
+            # Experimental horizontal speed limit for the SITL lap.
+            export PX4_PARAM_MPC_XY_VEL_ALL=-10
+            export PX4_PARAM_MPC_XY_VEL_MAX=25
 
             set +m
             px4_process_group=

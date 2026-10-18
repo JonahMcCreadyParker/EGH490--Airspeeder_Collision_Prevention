@@ -29,12 +29,22 @@ def geodetic(x, y, z):
 
 
 class WorldFrame:
-    def __init__(self, latitude, longitude, elevation):
+    def __init__(self, latitude, longitude, elevation, heading_degrees=0.0):
         self.origin = ecef(latitude, longitude, elevation)
         lat, lon = math.radians(latitude), math.radians(longitude)
         self.axes = ((-math.sin(lon), math.cos(lon), 0.0),
                      (-math.sin(lat)*math.cos(lon), -math.sin(lat)*math.sin(lon), math.cos(lat)),
                      (math.cos(lat)*math.cos(lon), math.cos(lat)*math.sin(lon), math.sin(lat)))
+        # Match Gazebo's rotation from world coordinates to geographic ENU.
+        heading = math.radians(heading_degrees)
+        cosine, sine = math.cos(heading), math.sin(heading)
+        east, north, up = self.axes
+
+        self.axes = (
+            tuple(cosine*e+sine*n for e, n in zip(east, north)),
+            tuple(-sine*e+cosine*n for e, n in zip(east, north)),
+            up,
+        )
 
     @classmethod
     def from_sdf(cls, filename):
@@ -46,12 +56,13 @@ class WorldFrame:
             raise ValueError("This route controller requires EARTH_WGS84.")
         if geo.findtext("world_frame_orientation", "ENU") != "ENU":
             raise ValueError("This route controller requires an ENU world.")
-        if abs(float(geo.findtext("heading_deg", "0"))) > 1e-8:
-            raise ValueError("This route controller requires world heading_deg=0.")
+        heading = float(geo.findtext("heading_deg", "0"))
+        if not math.isfinite(heading):
+            raise ValueError("World heading_deg must be finite.")
         values = [float(geo.findtext(k)) for k in ("latitude_deg", "longitude_deg", "elevation")]
         if not all(map(math.isfinite, values)) or not -85 < values[0] < 85:
             raise ValueError("Invalid or unsupported world geographic origin.")
-        return cls(*values)
+        return cls(*values, heading)
 
     def to_geo(self, xyz):
         position = [self.origin[j]+sum(xyz[i]*self.axes[i][j] for i in range(3))
@@ -113,31 +124,70 @@ def load_lap(filename):
     return points
 
 
-def rounded_lap(points, deviation=0.5):
-    """Round interior vertices inside a conservative 0.5m polyline corridor.
+def rounded_lap(points, deviation=2.0):
+    """Blend corners smoothly while keeping the lap start/end fixed."""
+    if not math.isfinite(deviation) or deviation <= 0:
+        raise ValueError("Corner deviation must be positive and finite.")
 
-    End/start remains fixed. Quadratic Bezier corners stay in the adjacent
-    segments' convex hull; trim*sin(turn/2)/2 bounds departure from their union.
-    """
     result = [points[0][:2]]
+
     for a, b, c in zip(points, points[1:], points[2:]):
-        before, after = math.dist(a[:2], b[:2]), math.dist(b[:2], c[:2])
+        before = math.dist(a[:2], b[:2])
+        after = math.dist(b[:2], c[:2])
+
         u = tuple((b[i]-a[i])/before for i in range(2))
         v = tuple((c[i]-b[i])/after for i in range(2))
-        angle = math.acos(max(-1.0, min(1.0, sum(x*y for x, y in zip(u, v)))))
+
+        angle = math.acos(
+            max(-1.0, min(1.0, sum(x*y for x, y in zip(u, v))))
+        )
+
         if angle > math.radians(150):
-            raise ValueError("Route contains a reversal that needs manual repair.")
+            raise ValueError("Route contains a reversal requiring repair.")
+
         if angle < math.radians(0.5):
             result.append(b[:2])
             continue
-        trim = min(6.0, 0.2*before, 0.2*after, 2*deviation/math.sin(angle/2))
+
+        trim = min(
+            30.0,
+            0.35*before,
+            0.35*after,
+            2*deviation/math.sin(angle/2),
+        )
+
         p = tuple(b[i]-trim*u[i] for i in range(2))
         q = tuple(b[i]+trim*v[i] for i in range(2))
+
+        controls = [
+            p,
+            tuple(b[i]-0.6*trim*u[i] for i in range(2)),
+            tuple(b[i]-0.2*trim*u[i] for i in range(2)),
+            tuple(b[i]+0.2*trim*v[i] for i in range(2)),
+            tuple(b[i]+0.6*trim*v[i] for i in range(2)),
+            q,
+        ]
+
         result.append(p)
-        steps = max(4, math.ceil(2*trim/0.4))
+        steps = max(12, math.ceil(2*trim/0.25))
+
         for j in range(1, steps+1):
             t = j/steps
-            result.append(tuple((1-t)**2*p[i]+2*(1-t)*t*b[i]+t*t*q[i] for i in range(2)))
+            weights = [
+                (1-t)**5,
+                5*t*(1-t)**4,
+                10*t*t*(1-t)**3,
+                10*t**3*(1-t)**2,
+                5*t**4*(1-t),
+                t**5,
+            ]
+
+            result.append(tuple(
+                sum(w*control[i]
+                    for w, control in zip(weights, controls))
+                for i in range(2)
+            ))
+
     result.append(points[-1][:2])
     return result
 
