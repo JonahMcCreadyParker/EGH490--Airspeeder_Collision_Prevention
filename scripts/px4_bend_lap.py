@@ -3,6 +3,7 @@
 import csv
 from datetime import datetime, timezone
 import json
+import hashlib
 import math
 from pathlib import Path
 import sys
@@ -10,12 +11,14 @@ import uuid
 
 import rclpy
 from rclpy.node import Node
+from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 from px4_msgs.msg import (OffboardControlMode, TrajectorySetpoint, VehicleCommand,
                          VehicleCommandAck, VehicleLandDetected, VehicleLocalPosition,
                          VehicleStatus)
-from bend_lap_geometry import LocalFrame, Trajectory, WorldFrame, load_lap, rounded_lap
+from bend_lap_geometry import LocalFrame, Trajectory, WorldFrame, load_lap, rounded_lap, smooth_guide_lap, scaled_acceleration
+from bend_waypoint_acceptance import WaypointMonitor, planned_passages
 
 
 def topic(name, message_type):
@@ -34,8 +37,11 @@ class BendLap(Node):
             "world_file": str(workspace/"simulation/worlds/bend_px4.sdf"),
             "surface_summary": str(workspace/"simulation/routes/bend_lap_surface_summary.json"),
             "flight_z_m": 25.0, "cruise_speed_mps": 25.0,
+            "waypoint_acceptance_radius_m": 2.5, "route_corridor_m": 3.0,
+            "trajectory_mode": "smooth", "acceleration_feedforward": True,
+            "lap_tangential_acceleration_mps2": 1.75,
         }
-        self.options = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
+        self.options = {k: self.declare_parameter(k, v, descriptor=ParameterDescriptor(read_only=True)).value for k, v in defaults.items()}
         self.height = float(self.options["flight_z_m"])
         self.cruise = float(self.options["cruise_speed_mps"])
         if not math.isfinite(self.height) or not 25 <= self.height <= 40:
@@ -47,13 +53,26 @@ class BendLap(Node):
                 or surface["sampled_min_surface_z_m"] < -20
                 or self.height < surface["sampled_max_surface_z_m"]+10):
             raise ValueError("Surface summary needs review or the requested altitude lacks the sampled margin.")
+        self.radius = float(self.options["waypoint_acceptance_radius_m"])
+        self.corridor = float(self.options["route_corridor_m"])
+        if not math.isfinite(self.radius) or self.radius <= 0:
+            raise ValueError("waypoint_acceptance_radius_m must be positive and finite.")
+        if not math.isfinite(self.corridor) or not 0 < self.corridor <= 3.0:
+            raise ValueError("route_corridor_m must be positive and at most 3 m in this setup.")
+        if self.options["trajectory_mode"] not in ("baseline", "smooth"):
+            raise ValueError("trajectory_mode must be baseline or smooth.")
+        self.lap_acceleration = float(self.options["lap_tangential_acceleration_mps2"])
+        if not math.isfinite(self.lap_acceleration) or not 0.1 <= self.lap_acceleration <= 2.0:
+            raise ValueError("lap_tangential_acceleration_mps2 must be between 0.1 and 2.0.")
         self.raw_route = load_lap(self.options["route_file"])
         if math.dist(self.raw_route[0][:2], (-450, -40)) > 30:
             raise ValueError("The lap start is not near the reviewed takeoff pad.")
         self.world = WorldFrame.from_sdf(self.options["world_file"])
+        curve = (rounded_lap(self.raw_route, deviation=2.0) if self.options["trajectory_mode"] == "baseline"
+                 else smooth_guide_lap(self.raw_route, corridor_m=self.corridor))
         self.world_route = [
             (x, y, self.height)
-            for x, y in rounded_lap(self.raw_route, deviation=2.0)
+            for x, y in curve
         ]
         self.samples = {}
         self.phase, self.entered, self.previous_time = "WAITING", None, None
@@ -62,16 +81,19 @@ class BendLap(Node):
         self.last_command = -math.inf
         self.done, self.exit_code = False, 0
         self.reference, self.velocity = None, (0.0, 0.0, 0.0)
+        self.acceleration = (math.nan,)*3
         self.yaw = 0.0
         self.frame = None
         self.plan, self.plan_time = None, 0.0
         self.plan_distance, self.plan_index = 0.0, 0
         self.settled_since, self.excess_error_since = None, None
-        self.last_log, self.last_progress = -math.inf, -math.inf
+        self.last_progress = -math.inf
         self.lap_completed = False
+        self.tracking_factor, self.nominal_speed = 1.0, 0.0
         self.error_squared, self.error_count, self.max_cross_track = 0.0, 0, 0.0
         self.log_file = None
         self.log_path = None
+        self.positions_file, self.waypoints = None, None
         self.heartbeat_pub = self.create_publisher(OffboardControlMode, "/fmu/in/offboard_control_mode", 10)
         self.setpoint_pub = self.create_publisher(TrajectorySetpoint, "/fmu/in/trajectory_setpoint", 10)
         self.command_pub = self.create_publisher(VehicleCommand, "/fmu/in/vehicle_command", 10)
@@ -88,7 +110,9 @@ class BendLap(Node):
             topic("/fmu/out/vehicle_command_ack", VehicleCommandAck), self.receive_ack, qos_profile_sensor_data)
         self._timer = self.create_timer(0.05, self.tick)
         self.get_logger().info(
-            f"Bend lap: world Z={self.height:.1f}m, cruise cap={self.cruise:.1f}m/s. "
+            f"Bend lap: world Z={self.height:.1f}m, cruise cap={self.cruise:.1f}m/s, "
+            f"mode={self.options['trajectory_mode']}, guide radius={self.radius}m, "
+            f"acceleration feedforward={self.options['acceleration_feedforward']}. "
             "Waiting for stable, valid telemetry and a landed, disarmed drone; flight then starts automatically.")
 
     def now(self):
@@ -96,6 +120,23 @@ class BendLap(Node):
 
     def receive(self, key, message):
         self.samples[key] = message, self.now()
+        if key == "position" and self.phase == "LAP" and self.waypoints is not None:
+            xyz = (message.x, message.y, message.z)
+            stamp = message.timestamp_sample
+            if (not message.xy_valid or not message.z_valid
+                    or not all(math.isfinite(v) for v in xyz)
+                    or self.reset_counters != (message.xy_reset_counter, message.z_reset_counter, message.ref_timestamp)
+                    or not -0.1 <= self.now()-stamp/1e6 < 1.5):
+                self.waypoints.break_segment()
+                return
+            actual = self.frame.from_ned(xyz)
+            station = self.plan.project_distance(xyz, self.plan_index)
+            events = self.waypoints.observe(stamp, actual, station)
+            if self.positions_file:
+                self.positions_writer.writerow([stamp, message.timestamp, self.now(), *actual, station])
+            for event in events:
+                self.get_logger().info(f"Waypoint {event['index']}: {event['status']}; "
+                                       f"estimated closest={event['measured_closest_distance_m']} m")
 
     def receive_ack(self, message):
         if (message.target_system, message.target_component, message.command) != (250, 191, self.pending_command):
@@ -106,6 +147,7 @@ class BendLap(Node):
 
     def change(self, phase):
         self.phase, self.entered = phase, self.now()
+        self.acceleration = (math.nan,)*3
         self.last_command, self.pending_command, self.command_error = -math.inf, None, None
         self.settled_since = self.excess_error_since = None
         self.get_logger().info(phase)
@@ -131,7 +173,7 @@ class BendLap(Node):
         msg = TrajectorySetpoint()
         msg.timestamp, msg.position = heartbeat.timestamp, list(self.reference)
         msg.velocity = list(self.velocity)
-        msg.acceleration = msg.jerk = [math.nan]*3
+        msg.acceleration, msg.jerk = list(self.acceleration), [math.nan]*3
         msg.yaw, msg.yawspeed = self.yaw, math.nan
         self.setpoint_pub.publish(msg)
 
@@ -144,20 +186,54 @@ class BendLap(Node):
         self.writer = csv.writer(self.log_file)
         self.writer.writerow(["sim_time_s", "phase", "est_world_x_m", "est_world_y_m", "est_world_z_m",
                               "reference_x_m", "reference_y_m", "reference_z_m", "reference_error_m",
-                              "cross_track_m", "phase_distance_m", "reference_speed_mps"])
+                              "cross_track_m", "phase_distance_m", "reference_speed_mps",
+                              "position_timestamp_us", "measured_horizontal_speed_mps", "measured_3d_speed_mps",
+                              "nominal_speed_mps", "tracking_factor", "plan_time_s",
+                              "acceleration_ff_n_mps2", "acceleration_ff_e_mps2", "acceleration_ff_d_mps2"])
+        self.positions_file = (folder/"positions.csv").open("w", newline="", encoding="utf-8")
+        self.positions_writer = csv.writer(self.positions_file)
+        self.positions_writer.writerow(["timestamp_sample_us", "timestamp_us", "arrival_sim_time_s",
+                                        "est_world_x_m", "est_world_y_m", "est_world_z_m", "measured_station_m"])
+        with (folder/"plan.csv").open("w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["distance_m", "time_s", "nominal_speed_mps", "world_x_m", "world_y_m", "world_z_m"])
+            for xyz, distance, time, speed in zip(self.lap_plan.points, self.lap_plan.distance,
+                                                 self.lap_plan.times, self.lap_plan.speeds):
+                writer.writerow([distance, time, speed, *self.frame.from_ned(xyz)])
+        sources = {name: hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest()
+                   for name in ("px4_bend_lap.py", "bend_lap_geometry.py", "bend_waypoint_acceptance.py")}
+        (folder/"metadata.json").write_text(json.dumps({"parameters": self.options, "source_sha256": sources,
+            "input_sha256": {key: hashlib.sha256(Path(self.options[key]).read_bytes()).hexdigest()
+                             for key in ("route_file", "world_file", "surface_summary")},
+            "applied_lap_limits": {"maximum_speed_mps": self.cruise,
+                "tangential_acceleration_mps2": 2.0 if self.options["trajectory_mode"] == "baseline" else self.lap_acceleration,
+                "lateral_acceleration_mps2": 3.5}}, indent=2))
         self.get_logger().info(f"Flight log: {folder}")
 
     def finish(self, reason, error=False):
         self.done, self.exit_code = True, int(error)
         (self.get_logger().error if error else self.get_logger().info)(reason)
+        if self.positions_file:
+            self.positions_file.close()
+            self.positions_file = None
+        if self.waypoints is not None and self.log_path is not None:
+            report = self.waypoints.report(self.lap_completed)
+            (self.log_path/"waypoints.json").write_text(json.dumps(report, indent=2))
+            self.get_logger().info(f"Measured waypoint passage: {report['passed']}/{report['total']} "
+                                   f"within {self.radius} m (PX4 estimates).")
+            if not report["all_passed"]:
+                self.get_logger().warning("Waypoint acceptance NOT satisfied; flight completion is reported separately.")
         if self.log_file:
             self.log_file.flush()
             self.log_file.close()
             self.log_file = None
             (self.log_path/"summary.json").write_text(json.dumps({
                 "reason": reason, "completed": not error, "lap_completed": self.lap_completed,
+                "all_waypoints_passed": self.waypoints.report(self.lap_completed)["all_passed"] if self.waypoints else None,
+                "mission_success": not error and self.lap_completed and self.waypoints is not None
+                                   and self.waypoints.report(True)["all_passed"],
                 "reference_error_rmse_m": math.sqrt(self.error_squared/self.error_count) if self.error_count else None,
-                "max_cross_track_m": self.max_cross_track, "flight_z_m": self.height,
+                "max_cross_track_m": self.max_cross_track, "flight_z_m": self.height, "parameters": self.options,
                 "note": "Positions are PX4 estimates mapped into Gazebo world coordinates; these are not ground-truth accuracy measurements.",
             }, indent=2), encoding="utf-8")
 
@@ -198,9 +274,14 @@ class BendLap(Node):
         self.lap_plan = Trajectory(
             [self.frame.to_ned(p) for p in self.world_route],
             maximum_speed=self.cruise,
-            acceleration=2.0,
+            acceleration=2.0 if self.options["trajectory_mode"] == "baseline" else self.lap_acceleration,
             lateral_acceleration=3.5,
         )
+        centres = [(x, y, self.height) for x, y, _ in self.raw_route]
+        planned = planned_passages([self.frame.to_ned(p) for p in centres], self.lap_plan)
+        if self.options["trajectory_mode"] == "smooth" and any(d > self.radius/2 for d, _ in planned):
+            raise ValueError("Planned curve does not reserve half the waypoint radius for tracking.")
+        self.waypoints = WaypointMonitor(centres, planned, self.radius)
         self.hover = self.lap_plan.points[0]
         self.start_log()
         self.get_logger().info(f"Aligned world home: {tuple(round(x,3) for x in self.home_world)}; lap nominal {self.lap_plan.duration/60:.1f} simulation minutes")
@@ -276,9 +357,13 @@ class BendLap(Node):
         if moving:
             error = math.dist(xyz, self.reference)
             factor = max(0.0, min(1.0, (5.0-error)/2.0))
+            self.tracking_factor = factor
             self.plan_time = min(self.plan.duration, self.plan_time+dt*factor)
             self.reference, velocity, self.plan_distance, self.plan_index = self.plan.sample(self.plan_time)
+            self.nominal_speed = math.hypot(*velocity)
             self.velocity = tuple(x*factor for x in velocity)
+            if self.phase == "LAP" and self.options["acceleration_feedforward"]:
+                self.acceleration = scaled_acceleration(self.plan, self.plan_time, factor)
             cross_track = self.plan.cross_track(xyz, self.plan_index)
             excessive = math.dist(xyz, self.reference) > 8 or cross_track > 5
             self.excess_error_since = (self.excess_error_since if self.excess_error_since is not None else now) if excessive else None
@@ -335,19 +420,24 @@ class BendLap(Node):
                 self.command(VehicleCommand.VEHICLE_CMD_NAV_LAND)
 
     def record(self, now, xyz, cross_track):
-        if not self.log_file or now-self.last_log < 0.2:
+        if not self.log_file:
             return
-        self.last_log = now
         actual, reference = self.frame.from_ned(xyz), self.frame.from_ned(self.reference)
         error = math.dist(xyz, self.reference)
         self.writer.writerow([now, self.phase, *actual, *reference, error, cross_track,
-                              self.plan_distance, math.hypot(*self.velocity)])
+                              self.plan_distance, math.hypot(*self.velocity),
+                              self.samples["position"][0].timestamp,
+                              math.hypot(self.samples["position"][0].vx, self.samples["position"][0].vy),
+                              math.hypot(self.samples["position"][0].vx, self.samples["position"][0].vy, self.samples["position"][0].vz),
+                              self.nominal_speed, self.tracking_factor, self.plan_time, *self.acceleration])
         if self.phase == "LAP":
             self.error_squared += error*error
             self.error_count += 1
             self.max_cross_track = max(self.max_cross_track, cross_track)
         if int(now*5)%25 == 0:
             self.log_file.flush()
+            if self.positions_file:
+                self.positions_file.flush()
 
 
 def main(args=None):
@@ -366,6 +456,8 @@ def main(args=None):
         if node:
             if node.log_file:
                 node.log_file.close()
+            if node.positions_file:
+                node.positions_file.close()
             node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

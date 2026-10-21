@@ -73,9 +73,10 @@
     <spherical_coordinates>
       <surface_model>EARTH_WGS84</surface_model>
       <world_frame_orientation>ENU</world_frame_orientation>
-      <latitude_deg>47.397971057728974</latitude_deg>
-      <longitude_deg> 8.546163739800146</longitude_deg>
+      <latitude_deg>-35.3079</latitude_deg>
+      <longitude_deg>139.51620</longitude_deg>
       <elevation>0</elevation>
+      <heading_deg>-4.0</heading_deg>
     </spherical_coordinates>
     <include>
       <uri>model://bend_track</uri>
@@ -84,19 +85,19 @@
     </include>
     <model name="px4_takeoff_pad">
       <static>true</static>
-      <pose>-450 -40 19.75 0 0 0</pose>
+      <pose>-457.377991 -47.982540 4.3 0 0 0</pose>
       <link name="pad_link">
         <collision name="pad_collision">
           <geometry>
             <box>
-              <size>12 12 0.5</size>
+              <size>4 4 0.15</size>
             </box>
           </geometry>
         </collision>
         <visual name="pad_visual">
           <geometry>
             <box>
-              <size>12 12 0.5</size>
+              <size>4 4 0.15</size>
             </box>
           </geometry>
           <material>
@@ -110,7 +111,7 @@
       <static>true</static>
       <link name="route">
         <visual name="segment_0">
-          <pose>-457.5276336669922 233.02688789367676 40.0 0 1.5707963267948966 1.571325082785235</pose>
+          <pose>-457.5276336669922 234.02688789367676 40.0 0 1.5707963267948966 1.571326957743441</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -120,12 +121,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>566.0189351731891</length>
+              <length>564.0189354537633</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_1">
-          <pose>-459.9295196533203 542.1249084472656 40.0 0 1.5707963267948966 1.656913377002157</pose>
+          <pose>-457.6690979003906 543.1295471191406 40.0 0 1.5707963267948966 1.5704944539533614</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -135,12 +136,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>52.3712615421812</length>
+              <length>54.18646487127448</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_2">
-          <pose>-455.80039978027344 578.3486328125 40.0 0 1.5707963267948966 1.0088759225285047</pose>
+          <pose>-455.00457763671875 579.9150085449219 40.0 0 1.5707963267948966 1.3032957011859643</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -150,12 +151,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>23.95351247606661</length>
+              <length>20.09930119895861</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_3">
-          <pose>-437.03163146972656 591.299072265625 40.0 0 1.5707963267948966 0.22347569604675402</pose>
+          <pose>-443.05381774902344 593.1067810058594 40.0 0 1.5707963267948966 0.36010334585758597</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -165,12 +166,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>25.40659516047359</length>
+              <length>19.86283041755152</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_4">
-          <pose>-391.04815673828125 598.618896484375 40.0 0 1.5707963267948966 0.13328378735232616</pose>
+          <pose>-398.5251770019531 596.871337890625 40.0 0 1.5707963267948966 0.007521370783670732</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -180,12 +181,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>67.79340807597364</length>
+              <length>70.4704381070496</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_5">
-          <pose>-344.68931579589844 608.7540283203125 40.0 0 1.5707963267948966 0.4154908302460539</pose>
+          <pose>-350.6282196044922 601.1106262207031 40.0 0 1.5707963267948966 0.30411963040045753</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -195,12 +196,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>27.899259273024615</length>
+              <length>26.543527166209675</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_6">
-          <pose>-319.5392303466797 629.3995971679688 40.0 0 1.5707963267948966 0.8809971890812376</pose>
+          <pose>-328.17002868652344 614.0196228027344 40.0 0 1.5707963267948966 0.7394761299047784</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -210,12 +211,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>38.93041876211218</length>
+              <length>26.516427378861575</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_7">
-          <pose>-298.89366149902344 663.7463684082031 40.0 0 1.5707963267948966 1.1670767497842671</pose>
+          <pose>-306.8610382080078 643.66796875 40.0 0 1.5707963267948966 1.0634777493823937</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -225,12 +226,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>42.04368910966056</length>
+              <length>47.39686308048784</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_8">
-          <pose>-280.3125915527344 693.5886840820312 40.0 0 1.5707963267948966 0.7944067175561459</pose>
+          <pose>-288.09388732910156 676.3670349121094 40.0 0 1.5707963267948966 1.0265604696618769</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -240,12 +241,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>29.463949328485025</length>
+              <length>28.01897903743081</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_9">
-          <pose>-252.15943908691406 706.726806640625 40.0 0 1.5707963267948966 0.14631505877080944</pose>
+          <pose>-270.3290710449219 695.7235107421875 40.0 0 1.5707963267948966 0.6115678258438083</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -255,12 +256,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>36.04582343679297</length>
+              <length>25.676249546755262</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_10">
-          <pose>-224.0062713623047 699.9700622558594 40.0 0 1.5707963267948966 -0.7378138829424447</pose>
+          <pose>-243.1805419921875 702.5198974609375 40.0 0 1.5707963267948966 -0.03452583296768382</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -270,12 +271,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>27.90177076297257</length>
+              <length>33.29450030587785</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_11">
-          <pose>-206.36363220214844 679.1367492675781 40.0 0 1.5707963267948966 -1.001948949156734</pose>
+          <pose>-214.3994903564453 692.05859375 40.0 0 1.5707963267948966 -0.6833020092091433</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -285,12 +286,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>27.177779455092722</length>
+              <length>31.318748235370006</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_12">
-          <pose>-190.03482055664062 618.3259582519531 40.0 0 1.5707963267948966 -1.3902737775187584</pose>
+          <pose>-198.57774353027344 671.1625061035156 40.0 0 1.5707963267948966 -1.2483744181300143</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -300,12 +301,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>100.35445303761325</length>
+              <length>23.215116636552928</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_13">
-          <pose>-187.78256225585938 526.3590087890625 40.0 0 1.5707963267948966 -1.7280765092337418</pose>
+          <pose>-188.93927001953125 624.8661193847656 40.0 0 1.5707963267948966 -1.403462179966815</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -315,12 +316,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>86.27510317687465</length>
+              <length>71.57363408922652</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_14">
-          <pose>-214.2837905883789 424.5571594238281 40.0 0 1.5707963267948966 -1.892732885032339</pose>
+          <pose>-181.59805297851562 567.9145812988281 40.0 0 1.5707963267948966 -1.5071485330288195</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -330,12 +331,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>124.80544028470877</length>
+              <length>43.41707510335248</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_15">
-          <pose>-236.28053283691406 341.4865264892578 40.0 0 1.5707963267948966 -1.6648577646220337</pose>
+          <pose>-186.9204559326172 515.6516723632812 40.0 0 1.5707963267948966 -1.7864592413219698</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -345,12 +346,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>47.95977920592287</length>
+              <length>62.64790986525024</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_16">
-          <pose>-233.35260772705078 295.5405731201172 40.0 0 1.5707963267948966 -1.3402743005440882</pose>
+          <pose>-213.8259506225586 423.6245880126953 40.0 0 1.5707963267948966 -1.8885281702556844</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -360,12 +361,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>45.34359726932322</length>
+              <length>129.33098689672875</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_17">
-          <pose>-154.74920654296875 167.61274909973145 40.0 0 1.5707963267948966 -0.9643679723447668</pose>
+          <pose>-237.6409683227539 345.1366882324219 40.0 0 1.5707963267948966 -1.7794875915316941</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -375,12 +376,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>257.65411036785304</length>
+              <length>34.8749720318745</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_18">
-          <pose>-73.44308471679688 49.82004928588867 40.0 0 1.5707963267948966 -0.987159508446003</pose>
+          <pose>-238.8990020751953 309.72052001953125 40.0 0 1.5707963267948966 -1.4432227095241326</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -390,12 +391,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>28.609843465759194</length>
+              <length>37.014850863145334</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_19">
-          <pose>-45.06471252441406 33.378604888916016 40.0 0 1.5707963267948966 -0.21634079404635842</pose>
+          <pose>-222.69479370117188 266.42149353027344 40.0 0 1.5707963267948966 -1.0639159566772418</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -405,12 +406,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>41.96926240049457</length>
+              <length>57.05833576965177</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_20">
-          <pose>-11.055740356445312 37.883113861083984 40.0 0 1.5707963267948966 0.5880029944074906</pose>
+          <pose>-140.52345275878906 147.14924430847168 40.0 0 1.5707963267948966 -0.9439582821412448</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -420,12 +421,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>32.48242958758781</length>
+              <length>232.94688673037282</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_21">
-          <pose>5.160491943359375 62.20743751525879 40.0 0 1.5707963267948966 1.3961224866350315</pose>
+          <pose>-63.05059814453125 44.67987060546875 40.0 0 1.5707963267948966 -0.726938235181408</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -435,12 +436,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>31.10392661953673</length>
+              <length>24.493860873354564</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_22">
-          <pose>4.259613037109375 94.41463470458984 40.0 0 1.5707963267948966 1.7809792129767628</pose>
+          <pose>-42.789276123046875 32.829219818115234 40.0 0 1.5707963267948966 -0.32240696270826597</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -450,12 +451,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>34.54398498706301</length>
+              <length>23.427615759046592</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_23">
-          <pose>-9.25390625 139.2344512939453 40.0 0 1.5707963267948966 1.9117752959448993</pose>
+          <pose>-20.865676879882812 30.791675567626953 40.0 0 1.5707963267948966 0.15358783224465705</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -465,12 +466,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>59.268061723125236</length>
+              <length>21.884288135891804</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_24">
-          <pose>-18.262924194335938 209.50473022460938 40.0 0 1.5707963267948966 1.5495231017130715</pose>
+          <pose>-2.108856201171875 39.205467224121094 40.0 0 1.5707963267948966 0.7036055331771849</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -480,12 +481,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>84.70385802995037</length>
+              <length>20.834965709359032</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_25">
-          <pose>-4.07373046875 287.6578826904297 40.0 0 1.5707963267948966 1.2154759804601865</pose>
+          <pose>7.9010009765625 58.260793685913086 40.0 0 1.5707963267948966 1.4045583994831556</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -495,12 +496,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>76.39352724503415</length>
+              <length>24.975334323791</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_26">
-          <pose>34.21458435058594 356.3516845703125 40.0 0 1.5707963267948966 0.9207535936425415</pose>
+          <pose>7.0316162109375 83.40515899658203 40.0 0 1.5707963267948966 1.795763199244011</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -510,12 +511,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>82.6145789296045</length>
+              <length>26.32094806042659</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_27">
-          <pose>95.70108032226562 400.0454864501953 40.0 0 1.5707963267948966 0.2880553758557587</pose>
+          <pose>-7.29364013671875 130.70692443847656 40.0 0 1.5707963267948966 1.8898952650733762</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -525,12 +526,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>76.10878548801183</length>
+              <length>72.6113635481358</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_28">
-          <pose>178.35870361328125 413.5590057373047 40.0 0 1.5707963267948966 0.05847012199368352</pose>
+          <pose>-20.555999755859375 185.1963119506836 40.0 0 1.5707963267948966 1.664090834878342</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -540,12 +541,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>92.50035815278858</length>
+              <length>40.20779847408736</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_29">
-          <pose>245.92626953125 407.9283905029297 40.0 0 1.5707963267948966 -0.3713985285311965</pose>
+          <pose>-19.330337524414062 227.83924102783203 40.0 0 1.5707963267948966 1.4347002573416796</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -555,12 +556,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>45.92390625420404</length>
+              <length>45.67526374096975</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_30">
-          <pose>293.6740417480469 378.1986541748047 40.0 0 1.5707963267948966 -0.6819950141908596</pose>
+          <pose>-4.0109405517578125 286.5904541015625 40.0 0 1.5707963267948966 1.2445857792686885</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -570,12 +571,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>67.88813935897554</length>
+              <length>76.27182109287523</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_31">
-          <pose>329.7100830078125 334.05450439453125 40.0 0 1.5707963267948966 -1.1682964981252117</pose>
+          <pose>20.840438842773438 342.9147491455078 40.0 0 1.5707963267948966 1.011990685776478</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -585,12 +586,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>49.44706336938856</length>
+              <length>47.646663106191006</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_32">
-          <pose>339.394775390625 288.3337860107422 40.0 0 1.5707963267948966 -1.5707963267948966</pose>
+          <pose>51.054931640625 379.0683135986328 40.0 0 1.5707963267948966 0.7368360208802834</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -600,12 +601,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>45.945953369140625</length>
+              <length>47.485889641868376</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_33">
-          <pose>340.5209045410156 206.80223846435547 40.0 0 1.5707963267948966 -1.551567880108085</pose>
+          <pose>94.5723876953125 401.8063659667969 40.0 0 1.5707963267948966 0.25586005973346554</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -615,12 +616,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>117.13879610516292</length>
+              <length>53.612236552838866</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_34">
-          <pose>358.7641296386719 128.1986312866211 40.0 0 1.5707963267948966 -0.8640240163647733</pose>
+          <pose>159.37393188476562 412.7372283935547 40.0 0 1.5707963267948966 0.10628795074406616</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -630,12 +631,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>52.718059697768375</length>
+              <length>78.17731906006715</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_35">
-          <pose>396.1515197753906 89.68510437011719 40.0 0 1.5707963267948966 -0.7389200411868856</pose>
+          <pose>218.4183349609375 415.8822021484375 40.0 0 1.5707963267948966 -0.049614540777408817</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -645,12 +646,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>54.844141768867466</length>
+              <length>40.40237823370707</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_36">
-          <pose>419.8002014160156 56.802202224731445 40.0 0 1.5707963267948966 -1.340576098638287</pose>
+          <pose>256.34930419921875 405.0400695800781 40.0 0 1.5707963267948966 -0.506090077223986</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -660,12 +661,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>29.610049777269438</length>
+              <length>40.59842990291143</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_37">
-          <pose>416.6470642089844 25.72112274169922 40.0 0 1.5707963267948966 -1.9442930894871322</pose>
+          <pose>296.750732421875 377.44517517089844 40.0 0 1.5707963267948966 -0.664895848642694</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -675,12 +676,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>35.80159965834041</length>
+              <length>57.55358301610332</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_38">
-          <pose>397.2776794433594 -3.1077136993408203 40.0 0 1.5707963267948966 -2.3832155451639703</pose>
+          <pose>327.62176513671875 346.27748107910156 40.0 0 1.5707963267948966 -1.0207627537029125</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -690,12 +691,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>35.36829059077748</length>
+              <length>31.46735709612257</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_39">
-          <pose>181.51193237304688 -102.65726470947266 40.0 0 1.5707963267948966 -2.7349607544431325</pose>
+          <pose>337.8715515136719 316.7564392089844 40.0 0 1.5707963267948966 -1.4457050269510725</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -705,12 +706,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>441.88813936880047</length>
+              <length>32.46965113520384</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_40">
-          <pose>-39.208740234375 -185.99059295654297 40.0 0 1.5707963267948966 2.9175689085144034</pose>
+          <pose>339.641845703125 235.1830596923828 40.0 0 1.5707963267948966 -1.574695297816944</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -720,12 +721,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>36.49759317748611</length>
+              <length>130.93181186019717</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_41">
-          <pose>-80.42495727539062 -156.03564453125 40.0 0 1.5707963267948966 2.3060086546327483</pose>
+          <pose>344.901611328125 151.4062957763672 40.0 0 1.5707963267948966 -1.2782572867853517</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -735,12 +736,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>69.84306570975717</length>
+              <length>38.247673400924484</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_42">
-          <pose>-156.10062408447266 -48.82842826843262 40.0 0 1.5707963267948966 2.1419935549160773</pose>
+          <pose>363.84112548828125 119.85890197753906 40.0 0 1.5707963267948966 -0.7783293575590515</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -750,12 +751,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>193.29784394742947</length>
+              <length>37.70463603240215</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_43">
-          <pose>-217.3618621826172 40.585994720458984 40.0 0 1.5707963267948966 2.4087776453793595</pose>
+          <pose>391.6217041015625 94.79366302490234 40.0 0 1.5707963267948966 -0.6891960882796048</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -765,12 +766,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>24.240744992566775</length>
+              <length>37.203601837835464</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_44">
-          <pose>-244.16365814208984 47.56797409057617 40.0 0 1.5707963267948966 -3.0783860811842807</pose>
+          <pose>412.20172119140625 73.91929626464844 40.0 0 1.5707963267948966 -0.968104725003407</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -780,12 +781,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>35.65678853563282</length>
+              <length>21.959274335204057</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_45">
-          <pose>-295.51499938964844 18.51392364501953 40.0 0 1.5707963267948966 -2.4475147066471457</pose>
+          <pose>420.73150634765625 56.73312187194824 40.0 0 1.5707963267948966 -1.2947870766835032</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -795,12 +796,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>87.3188491933768</length>
+              <length>16.922523282021274</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_46">
-          <pose>-334.9294128417969 -22.70229721069336 40.0 0 1.5707963267948966 -1.9858715657141752</pose>
+          <pose>422.6092834472656 39.19612121582031 40.0 0 1.5707963267948966 -1.616323638441816</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -810,12 +811,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>29.04271770685378</length>
+              <length>18.811476804487604</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_47">
-          <pose>-328.84832763671875 -56.71130561828613 40.0 0 1.5707963267948966 -1.048144967288665</pose>
+          <pose>419.3420104980469 20.856220245361328 40.0 0 1.5707963267948966 -1.8781802693576946</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -825,12 +826,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>47.82630585439687</length>
+              <length>18.767479924474937</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_48">
-          <pose>-283.1276092529297 -101.75634765625 40.0 0 1.5707963267948966 -0.6240233028415116</pose>
+          <pose>411.8732604980469 5.439554214477539 40.0 0 1.5707963267948966 -2.191674574009993</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -840,12 +841,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>83.2590121018438</length>
+              <length>15.915940952906757</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_49">
-          <pose>-232.0014877319336 -153.3329315185547 40.0 0 1.5707963267948966 -1.0040669100096262</pose>
+          <pose>396.2582092285156 -8.192291259765625 40.0 0 1.5707963267948966 -2.564033819392183</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -855,12 +856,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>64.60473105085552</length>
+              <length>26.224709291779888</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_50">
-          <pose>-186.95641326904297 -329.90950775146484 40.0 0 1.5707963267948966 -1.387361341656547</pose>
+          <pose>323.6296081542969 -43.15886306762695 40.0 0 1.5707963267948966 -2.7178205332221816</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -870,12 +871,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>303.74458123146286</length>
+              <length>135.2498066037797</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_51">
-          <pose>-161.05540466308594 -489.14373779296875 40.0 0 1.5707963267948966 -1.7506410192021793</pose>
+          <pose>126.17317199707031 -129.02309036254883 40.0 0 1.5707963267948966 -2.737627923743883</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -885,12 +886,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>20.14472876726645</length>
+              <length>295.40378192363494</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_52">
-          <pose>-173.8931427001953 -504.0086212158203 40.0 0 1.5707963267948966 -2.719586050313055</pose>
+          <pose>-24.3941650390625 -188.52590942382812 40.0 0 1.5707963267948966 -3.043892259353015</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -900,12 +901,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>24.194677977737697</length>
+              <length>29.64939023586693</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_53">
-          <pose>-311.28053283691406 -481.03565979003906 40.0 0 1.5707963267948966 2.924056408880965</pose>
+          <pose>-55.43458557128906 -181.70638275146484 40.0 0 1.5707963267948966 2.67195121824745</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -915,12 +916,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>258.80213790501364</length>
+              <length>36.52767408935771</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_54">
-          <pose>-446.6408996582031 -440.04466247558594 40.0 0 1.5707963267948966 2.174545278046294</pose>
+          <pose>-87.67568969726562 -153.09587860107422 40.0 0 1.5707963267948966 2.235834965180739</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -930,12 +931,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>31.73677901009575</length>
+              <length>51.709453581429614</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_55">
-          <pose>-456.4519348144531 -241.10918998718262 40.0 0 1.5707963267948966 1.5751112625194004</pose>
+          <pose>-152.2243194580078 -54.779123306274414 40.0 0 1.5707963267948966 2.128117666129037</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -945,12 +946,12 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>371.74827655034557</length>
+              <length>183.74963094208957</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="segment_56">
-          <pose>-457.31597900390625 -52.60966110229492 40.0 0 1.5707963267948966 1.5943963841400361</pose>
+          <pose>-207.74056243896484 31.06513214111328 40.0 0 1.5707963267948966 2.2920630866452414</pose>
           <material>
             <ambient>0.05 0.9 1 1</ambient>
             <diffuse>0.05 0.9 1 1</diffuse>
@@ -960,12 +961,327 @@
           <geometry>
             <cylinder>
               <radius>1.3</radius>
-              <length>5.25570549140705</length>
+              <length>20.96596089091048</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_57">
+          <pose>-222.8932647705078 43.88848876953125 40.0 0 1.5707963267948966 2.6000384488141797</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>19.20953523564201</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_58">
+          <pose>-241.25914764404297 50.38389587402344 40.0 0 1.5707963267948966 2.9903750300030394</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>20.504944841065434</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_59">
+          <pose>-260.87603759765625 48.63278579711914 40.0 0 1.5707963267948966 -2.8070741761533142</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>20.075652947182675</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_60">
+          <pose>-282.7945098876953 35.11228561401367 40.0 0 1.5707963267948966 -2.453499866560579</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>32.20122635972708</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_61">
+          <pose>-310.4592742919922 11.261312484741211 40.0 0 1.5707963267948966 -2.411647578804735</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>40.86817374659238</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_62">
+          <pose>-331.8553466796875 -17.397167205810547 40.0 0 1.5707963267948966 -1.960181884349391</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>32.49757562016092</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_63">
+          <pose>-335.02552795410156 -46.97312545776367 40.0 0 1.5707963267948966 -1.3674918044198605</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>29.698681136467084</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_64">
+          <pose>-321.644287109375 -72.39646530151367 40.0 0 1.5707963267948966 -0.808757113057698</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>30.07846206943816</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_65">
+          <pose>-283.22269439697266 -102.18937683105469 40.0 0 1.5707963267948966 -0.5934328929823187</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>67.64212665869161</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_66">
+          <pose>-241.52825927734375 -135.28275299072266 40.0 0 1.5707963267948966 -0.8042344038424265</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>39.373301085381485</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_67">
+          <pose>-219.48526000976562 -172.00072479248047 40.0 0 1.5707963267948966 -1.214538237935392</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>48.09534451810157</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_68">
+          <pose>-187.34583282470703 -323.23509979248047 40.0 0 1.5707963267948966 -1.3882895432232214</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>261.7404205209053</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_69">
+          <pose>-161.08494567871094 -468.75860595703125 40.0 0 1.5707963267948966 -1.4228051549697431</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>34.02554930086429</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_70">
+          <pose>-160.54409790039062 -493.2401885986328 40.0 0 1.5707963267948966 -1.8224057912944889</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>15.80726342937468</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_71">
+          <pose>-168.6654510498047 -504.8346862792969 40.0 0 1.5707963267948966 -2.5721183449851366</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>14.613521060955389</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_72">
+          <pose>-188.21698760986328 -507.3748474121094 40.0 0 1.5707963267948966 3.0375084794565907</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>26.941596019877853</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_73">
+          <pose>-311.9927291870117 -481.37286376953125 40.0 0 1.5707963267948966 2.922284864600846</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>226.17292284793248</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_74">
+          <pose>-434.0260925292969 -451.8740539550781 40.0 0 1.5707963267948966 2.7438862315506083</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>25.284442068901992</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_75">
+          <pose>-451.10179138183594 -435.84593200683594 40.0 0 1.5707963267948966 2.0239194590884497</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>24.762371322765013</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_76">
+          <pose>-456.8879699707031 -239.975492477417 40.0 0 1.5707963267948966 1.572777486210853</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>369.4781459061477</length>
+            </cylinder>
+          </geometry>
+        </visual>
+        <visual name="segment_77">
+          <pose>-457.31597900390625 -51.60966110229492 40.0 0 1.5707963267948966 1.5878913391641079</pose>
+          <material>
+            <ambient>0.05 0.9 1 1</ambient>
+            <diffuse>0.05 0.9 1 1</diffuse>
+            <emissive>0.05 0.9 1 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <cylinder>
+              <radius>1.3</radius>
+              <length>7.2553020602759</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="point_0">
-          <pose>-457.37799072265625 -49.982540130615234 40.2 0 0 0</pose>
+          <pose>-457.37799072265625 -47.982540130615234 40.2 0 0 0</pose>
           <material>
             <ambient>0.1 1 0.1 1</ambient>
             <diffuse>0.1 1 0.1 1</diffuse>
@@ -993,7 +1309,7 @@
           </geometry>
         </visual>
         <visual name="point_2">
-          <pose>-462.1817626953125 568.2135009765625 40.2 0 0 0</pose>
+          <pose>-457.6609191894531 570.2227783203125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1007,7 +1323,7 @@
           </geometry>
         </visual>
         <visual name="point_3">
-          <pose>-449.4190368652344 588.4837646484375 40.2 0 0 0</pose>
+          <pose>-452.3482360839844 589.6072387695312 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1021,7 +1337,7 @@
           </geometry>
         </visual>
         <visual name="point_4">
-          <pose>-424.64422607421875 594.1143798828125 40.2 0 0 0</pose>
+          <pose>-433.7593994140625 596.6063232421875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1035,7 +1351,7 @@
           </geometry>
         </visual>
         <visual name="point_5">
-          <pose>-357.45208740234375 603.1234130859375 40.2 0 0 0</pose>
+          <pose>-363.29095458984375 597.1363525390625 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1049,7 +1365,7 @@
           </geometry>
         </visual>
         <visual name="point_6">
-          <pose>-331.9265441894531 614.3846435546875 40.2 0 0 0</pose>
+          <pose>-337.9654846191406 605.0848999023438 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1063,7 +1379,7 @@
           </geometry>
         </visual>
         <visual name="point_7">
-          <pose>-307.15191650390625 644.41455078125 40.2 0 0 0</pose>
+          <pose>-318.37457275390625 622.954345703125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1077,7 +1393,7 @@
           </geometry>
         </visual>
         <visual name="point_8">
-          <pose>-290.6354064941406 683.0781860351562 40.2 0 0 0</pose>
+          <pose>-295.3475036621094 664.381591796875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1091,7 +1407,7 @@
           </geometry>
         </visual>
         <visual name="point_9">
-          <pose>-269.9897766113281 704.0991821289062 40.2 0 0 0</pose>
+          <pose>-280.84027099609375 688.3524780273438 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1105,7 +1421,7 @@
           </geometry>
         </visual>
         <visual name="point_10">
-          <pose>-234.3291015625 709.3544311523438 40.2 0 0 0</pose>
+          <pose>-259.81787109375 703.0945434570312 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1119,7 +1435,7 @@
           </geometry>
         </visual>
         <visual name="point_11">
-          <pose>-213.68344116210938 690.585693359375 40.2 0 0 0</pose>
+          <pose>-226.543212890625 701.9452514648438 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1133,7 +1449,7 @@
           </geometry>
         </visual>
         <visual name="point_12">
-          <pose>-199.0438232421875 667.6878051757812 40.2 0 0 0</pose>
+          <pose>-202.25576782226562 682.1719360351562 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1147,7 +1463,7 @@
           </geometry>
         </visual>
         <visual name="point_13">
-          <pose>-181.02581787109375 568.964111328125 40.2 0 0 0</pose>
+          <pose>-194.89971923828125 660.153076171875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1161,7 +1477,7 @@
           </geometry>
         </visual>
         <visual name="point_14">
-          <pose>-194.539306640625 483.75390625 40.2 0 0 0</pose>
+          <pose>-182.97882080078125 589.5791625976562 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1175,7 +1491,7 @@
           </geometry>
         </visual>
         <visual name="point_15">
-          <pose>-234.0282745361328 365.36041259765625 40.2 0 0 0</pose>
+          <pose>-180.21728515625 546.25 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1189,7 +1505,7 @@
           </geometry>
         </visual>
         <visual name="point_16">
-          <pose>-238.5327911376953 317.6126403808594 40.2 0 0 0</pose>
+          <pose>-193.62362670898438 485.0533447265625 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1203,7 +1519,7 @@
           </geometry>
         </visual>
         <visual name="point_17">
-          <pose>-228.17242431640625 273.468505859375 40.2 0 0 0</pose>
+          <pose>-234.0282745361328 362.1958312988281 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1217,7 +1533,7 @@
           </geometry>
         </visual>
         <visual name="point_18">
-          <pose>-81.32598876953125 61.75699234008789 40.2 0 0 0</pose>
+          <pose>-241.253662109375 328.0775451660156 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1231,7 +1547,7 @@
           </geometry>
         </visual>
         <visual name="point_19">
-          <pose>-65.5601806640625 37.88310623168945 40.2 0 0 0</pose>
+          <pose>-236.54434204101562 291.3634948730469 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1245,7 +1561,7 @@
           </geometry>
         </visual>
         <visual name="point_20">
-          <pose>-24.569244384765625 28.874103546142578 40.2 0 0 0</pose>
+          <pose>-208.84524536132812 241.4794921875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1259,7 +1575,7 @@
           </geometry>
         </visual>
         <visual name="point_21">
-          <pose>2.457763671875 46.89212417602539 40.2 0 0 0</pose>
+          <pose>-72.20166015625 52.81899642944336 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1273,7 +1589,7 @@
           </geometry>
         </visual>
         <visual name="point_22">
-          <pose>7.86322021484375 77.52275085449219 40.2 0 0 0</pose>
+          <pose>-53.8995361328125 36.54074478149414 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1287,7 +1603,7 @@
           </geometry>
         </visual>
         <visual name="point_23">
-          <pose>0.656005859375 111.3065185546875 40.2 0 0 0</pose>
+          <pose>-31.67901611328125 29.117694854736328 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1301,7 +1617,7 @@
           </geometry>
         </visual>
         <visual name="point_24">
-          <pose>-19.163818359375 167.16238403320312 40.2 0 0 0</pose>
+          <pose>-10.052337646484375 32.46565628051758 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1315,7 +1631,7 @@
           </geometry>
         </visual>
         <visual name="point_25">
-          <pose>-17.362030029296875 251.84707641601562 40.2 0 0 0</pose>
+          <pose>5.834625244140625 45.94527816772461 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1329,7 +1645,7 @@
           </geometry>
         </visual>
         <visual name="point_26">
-          <pose>9.214569091796875 323.46868896484375 40.2 0 0 0</pose>
+          <pose>9.967376708984375 70.57630920410156 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1343,7 +1659,7 @@
           </geometry>
         </visual>
         <visual name="point_27">
-          <pose>59.214599609375 389.23468017578125 40.2 0 0 0</pose>
+          <pose>4.095855712890625 96.2340087890625 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1357,7 +1673,7 @@
           </geometry>
         </visual>
         <visual name="point_28">
-          <pose>132.18756103515625 410.8562927246094 40.2 0 0 0</pose>
+          <pose>-18.683135986328125 165.17984008789062 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1371,7 +1687,7 @@
           </geometry>
         </visual>
         <visual name="point_29">
-          <pose>224.52984619140625 416.26171875 40.2 0 0 0</pose>
+          <pose>-22.428863525390625 205.21278381347656 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1385,7 +1701,7 @@
           </geometry>
         </visual>
         <visual name="point_30">
-          <pose>267.32269287109375 399.5950622558594 40.2 0 0 0</pose>
+          <pose>-16.2318115234375 250.4656982421875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1399,7 +1715,7 @@
           </geometry>
         </visual>
         <visual name="point_31">
-          <pose>320.025390625 356.80224609375 40.2 0 0 0</pose>
+          <pose>8.209930419921875 322.7152099609375 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1413,7 +1729,7 @@
           </geometry>
         </visual>
         <visual name="point_32">
-          <pose>339.394775390625 311.3067626953125 40.2 0 0 0</pose>
+          <pose>33.470947265625 363.1142883300781 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1427,7 +1743,7 @@
           </geometry>
         </visual>
         <visual name="point_33">
-          <pose>339.394775390625 265.3608093261719 40.2 0 0 0</pose>
+          <pose>68.638916015625 395.0223388671875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1441,7 +1757,7 @@
           </geometry>
         </visual>
         <visual name="point_34">
-          <pose>341.64703369140625 148.24366760253906 40.2 0 0 0</pose>
+          <pose>120.505859375 408.59039306640625 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1455,7 +1771,7 @@
           </geometry>
         </visual>
         <visual name="point_35">
-          <pose>375.8812255859375 108.15359497070312 40.2 0 0 0</pose>
+          <pose>198.24200439453125 416.8840637207031 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1469,7 +1785,7 @@
           </geometry>
         </visual>
         <visual name="point_36">
-          <pose>416.42181396484375 71.21661376953125 40.2 0 0 0</pose>
+          <pose>238.59466552734375 414.8803405761719 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1483,7 +1799,7 @@
           </geometry>
         </visual>
         <visual name="point_37">
-          <pose>423.1785888671875 42.38779067993164 40.2 0 0 0</pose>
+          <pose>274.10394287109375 395.1997985839844 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1497,7 +1813,7 @@
           </geometry>
         </visual>
         <visual name="point_38">
-          <pose>410.11553955078125 9.054454803466797 40.2 0 0 0</pose>
+          <pose>319.39752197265625 359.6905517578125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1511,7 +1827,7 @@
           </geometry>
         </visual>
         <visual name="point_39">
-          <pose>384.4398193359375 -15.269882202148438 40.2 0 0 0</pose>
+          <pose>335.84600830078125 332.8644104003906 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1525,7 +1841,7 @@
           </geometry>
         </visual>
         <visual name="point_40">
-          <pose>-21.41595458984375 -190.04464721679688 40.2 0 0 0</pose>
+          <pose>339.8970947265625 300.6484680175781 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1539,7 +1855,7 @@
           </geometry>
         </visual>
         <visual name="point_41">
-          <pose>-57.00152587890625 -181.93653869628906 40.2 0 0 0</pose>
+          <pose>339.3865966796875 169.7176513671875 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1553,7 +1869,7 @@
           </geometry>
         </visual>
         <visual name="point_42">
-          <pose>-103.848388671875 -130.13475036621094 40.2 0 0 0</pose>
+          <pose>350.4166259765625 133.09494018554688 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1567,7 +1883,7 @@
           </geometry>
         </visual>
         <visual name="point_43">
-          <pose>-208.3528594970703 32.4778938293457 40.2 0 0 0</pose>
+          <pose>377.265625 106.62286376953125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1581,7 +1897,7 @@
           </geometry>
         </visual>
         <visual name="point_44">
-          <pose>-226.37086486816406 48.694095611572266 40.2 0 0 0</pose>
+          <pose>405.977783203125 82.96446228027344 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1595,7 +1911,7 @@
           </geometry>
         </visual>
         <visual name="point_45">
-          <pose>-261.9564514160156 46.44185256958008 40.2 0 0 0</pose>
+          <pose>418.4256591796875 64.87413024902344 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1609,7 +1925,7 @@
           </geometry>
         </visual>
         <visual name="point_46">
-          <pose>-329.07354736328125 -9.414005279541016 40.2 0 0 0</pose>
+          <pose>423.037353515625 48.59211349487305 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1623,7 +1939,7 @@
           </geometry>
         </visual>
         <visual name="point_47">
-          <pose>-340.7852783203125 -35.9905891418457 40.2 0 0 0</pose>
+          <pose>422.18121337890625 29.800128936767578 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1637,7 +1953,7 @@
           </geometry>
         </visual>
         <visual name="point_48">
-          <pose>-316.911376953125 -77.43202209472656 40.2 0 0 0</pose>
+          <pose>416.5028076171875 11.912311553955078 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1651,7 +1967,7 @@
           </geometry>
         </visual>
         <visual name="point_49">
-          <pose>-249.34384155273438 -126.08067321777344 40.2 0 0 0</pose>
+          <pose>407.24371337890625 -1.033203125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1665,7 +1981,7 @@
           </geometry>
         </visual>
         <visual name="point_50">
-          <pose>-214.6591339111328 -180.58518981933594 40.2 0 0 0</pose>
+          <pose>385.272705078125 -15.35137939453125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1679,7 +1995,7 @@
           </geometry>
         </visual>
         <visual name="point_51">
-          <pose>-159.25369262695312 -479.23382568359375 40.2 0 0 0</pose>
+          <pose>261.98651123046875 -70.96634674072266 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1693,7 +2009,7 @@
           </geometry>
         </visual>
         <visual name="point_52">
-          <pose>-162.85711669921875 -499.05364990234375 40.2 0 0 0</pose>
+          <pose>-9.640167236328125 -187.079833984375 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1707,7 +2023,7 @@
           </geometry>
         </visual>
         <visual name="point_53">
-          <pose>-184.92916870117188 -508.9635925292969 40.2 0 0 0</pose>
+          <pose>-39.148162841796875 -189.97198486328125 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1721,7 +2037,7 @@
           </geometry>
         </visual>
         <visual name="point_54">
-          <pose>-437.63189697265625 -453.10772705078125 40.2 0 0 0</pose>
+          <pose>-71.72100830078125 -173.44078063964844 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1735,7 +2051,7 @@
           </geometry>
         </visual>
         <visual name="point_55">
-          <pose>-455.64990234375 -426.9815979003906 40.2 0 0 0</pose>
+          <pose>-103.63037109375 -132.7509765625 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
             <diffuse>1 0.65 0.05 1</diffuse>
@@ -1749,6 +2065,300 @@
           </geometry>
         </visual>
         <visual name="point_56">
+          <pose>-200.81826782226562 23.192729949951172 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_57">
+          <pose>-214.66285705566406 38.93753433227539 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_58">
+          <pose>-231.12367248535156 48.83944320678711 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_59">
+          <pose>-251.39462280273438 51.928348541259766 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_60">
+          <pose>-270.3574523925781 45.337223052978516 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_61">
+          <pose>-295.2315673828125 24.887348175048828 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_62">
+          <pose>-325.6869812011719 -2.3647232055664062 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_63">
+          <pose>-338.0237121582031 -32.42961120605469 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_64">
+          <pose>-332.02734375 -61.516639709472656 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_65">
+          <pose>-311.26123046875 -83.27629089355469 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_66">
+          <pose>-255.1841583251953 -121.10246276855469 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_67">
+          <pose>-227.8723602294922 -149.46304321289062 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_68">
+          <pose>-211.09815979003906 -194.5384063720703 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_69">
+          <pose>-163.593505859375 -451.9317932128906 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_70">
+          <pose>-158.57638549804688 -485.5854187011719 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_71">
+          <pose>-162.51181030273438 -500.89495849609375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_72">
+          <pose>-174.819091796875 -508.7744140625 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_73">
+          <pose>-201.61488342285156 -505.97528076171875 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_74">
+          <pose>-422.3705749511719 -456.77044677734375 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_75">
+          <pose>-445.6816101074219 -446.9776611328125 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_76">
+          <pose>-456.52197265625 -424.7142028808594 40.2 0 0 0</pose>
+          <material>
+            <ambient>1 0.65 0.05 1</ambient>
+            <diffuse>1 0.65 0.05 1</diffuse>
+            <emissive>1 0.65 0.05 1</emissive>
+          </material>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <sphere>
+              <radius>2.5</radius>
+            </sphere>
+          </geometry>
+        </visual>
+        <visual name="point_77">
           <pose>-457.25396728515625 -55.23678207397461 40.2 0 0 0</pose>
           <material>
             <ambient>1 0.65 0.05 1</ambient>
@@ -1763,7 +2373,7 @@
           </geometry>
         </visual>
         <visual name="direction_-1">
-          <pose>-455.08484741437667 341.231981692265 40.5 0 1.5707963267948966 2.0349726917860385</pose>
+          <pose>-455.08483804206986 341.8319863846256 40.5 0 1.5707963267948966 2.0349745667442445</pose>
           <material>
             <ambient>1 0.1 0.6 1</ambient>
             <diffuse>1 0.1 0.6 1</diffuse>
@@ -1773,12 +2383,12 @@
           <geometry>
             <cylinder>
               <radius>2</radius>
-              <length>11.18033988749897</length>
+              <length>11.18033988749898</length>
             </cylinder>
           </geometry>
         </visual>
         <visual name="direction_1">
-          <pose>-460.0848467154194 341.2293379124365 40.5 0 1.5707963267948966 1.1076774737844308</pose>
+          <pose>-460.0848373381469 341.8293332300074 40.5 0 1.5707963267948966 1.1076793487426324</pose>
           <material>
             <ambient>1 0.1 0.6 1</ambient>
             <diffuse>1 0.1 0.6 1</diffuse>
@@ -1788,7 +2398,7 @@
           <geometry>
             <cylinder>
               <radius>2</radius>
-              <length>11.18033988749892</length>
+              <length>11.18033988749898</length>
             </cylinder>
           </geometry>
         </visual>

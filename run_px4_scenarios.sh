@@ -136,14 +136,20 @@ worker() {
 
             setsid make px4_sitl gz_x500 <&0 &
             px4_process_group=$!
-            wait "$px4_process_group"            exec make px4_sitl gz_x500
+            wait "$px4_process_group"
             ;;
 
         lap)
             setup_ros
             cd "$WORKSPACE"
+            # Startup-only experiment settings; inherited by the tmux workers.
             exec /usr/bin/python3 scripts/px4_bend_lap.py \
-                --ros-args -p use_sim_time:=true
+                --ros-args -p use_sim_time:=true \
+                -p waypoint_acceptance_radius_m:="${WAYPOINT_ACCEPTANCE_RADIUS_M:-2.5}" \
+                -p trajectory_mode:="${BEND_TRAJECTORY_MODE:-smooth}" \
+                -p route_corridor_m:="${BEND_ROUTE_CORRIDOR_M:-3.0}" \
+                -p acceleration_feedforward:="${BEND_ACCELERATION_FEEDFORWARD:-true}" \
+                -p lap_tangential_acceleration_mps2:="${BEND_LAP_ACCELERATION_MPS2:-1.75}"
             ;;
         route)
             setup_ros

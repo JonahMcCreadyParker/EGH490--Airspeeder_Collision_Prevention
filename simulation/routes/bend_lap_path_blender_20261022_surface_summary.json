@@ -1,0 +1,136 @@
+{
+  "samples": 4954,
+  "maximum_sample_spacing_m": 2,
+  "missing_samples": 0,
+  "sampled_min_surface_z_m": 0.381392240524292,
+  "sampled_max_surface_z_m": 8.997883796691895,
+  "hit_objects": {
+    "1roadcesurface_02": 188,
+    "1roadcesurface_03": 130,
+    "1roadcesurface_04": 72,
+    "1roadfcesurface_05": 334,
+    "1roadracesurface_06": 434,
+    "1roadcesurface_07": 24,
+    "1roadcesurface_08": 80,
+    "1roadcesurface_09": 25,
+    "1roadcesurface_10": 379,
+    "1roadesurface_11": 44,
+    "1roadesurface_12": 163,
+    "1roadesurface_13": 404,
+    "1roadcesurface_14": 52,
+    "1roadcesurface_15": 91,
+    "1roadcesurface_16": 44,
+    "1roadesurface_17": 403,
+    "1roadcesurface_18": 24,
+    "1roadcesurface_19": 39,
+    "1roadcesurface_20": 24,
+    "1roadcesurface_21": 112,
+    "1roadcesurface_22": 401,
+    "1roadcesurface_23": 30,
+    "1roadcesurface_24": 213,
+    "1roadcesurface_25": 36,
+    "1roadcesurface_26": 322,
+    "1roadcesurface_27": 477,
+    "1roadesurface_28": 82,
+    "1roadcesurface_29": 99,
+    "1roadacesurface_30": 36,
+    "1roadcesurface_01": 192
+  },
+  "highest_samples": [
+    {
+      "section": "smooth",
+      "distance_m": 3904,
+      "x_m": -228.6528366798402,
+      "y_m": -148.2658818345694,
+      "surface_z_m": 8.997883796691895,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3902,
+      "x_m": -229.78051452288088,
+      "y_m": -146.61417385827986,
+      "surface_z_m": 8.997069358825684,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3892,
+      "x_m": -228.02440858545356,
+      "y_m": -149.30515614827624,
+      "surface_z_m": 8.990930557250977,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3890,
+      "x_m": -229.41173437947205,
+      "y_m": -147.8645565712768,
+      "surface_z_m": 8.98720645904541,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3900,
+      "x_m": -230.94766884556122,
+      "y_m": -144.99011605967695,
+      "surface_z_m": 8.986295700073242,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3906,
+      "x_m": -227.56679683969077,
+      "y_m": -149.94525605343122,
+      "surface_z_m": 8.986061096191406,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3888,
+      "x_m": -230.79906017349055,
+      "y_m": -146.42395699427738,
+      "surface_z_m": 8.973101615905762,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3908,
+      "x_m": -226.52353847388125,
+      "y_m": -151.651538448135,
+      "surface_z_m": 8.968481063842773,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3898,
+      "x_m": -232.1521790777442,
+      "y_m": -143.39356241154513,
+      "surface_z_m": 8.967893600463867,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3894,
+      "x_m": -227.25126980729337,
+      "y_m": -151.13202746262291,
+      "surface_z_m": 8.965527534484863,
+      "hit_object": "1roadcesurface_26"
+    }
+  ],
+  "first_missing_samples": [],
+  "frame": "Blender world XYZ; Gazebo world alignment retained",
+  "pad_top_z_m": 4.375,
+  "proposed_constant_flight_z_m": 25,
+  "requested_sampled_clearance_m": 10,
+  "route_file": "bend_lap_path_blender_20261022.csv",
+  "sections": [
+    "raw",
+    "smooth"
+  ],
+  "note": "Raycasts on the current live Blender scene along raw and smooth paths; sampled topmost surfaces, not continuous clearance proof.",
+  "route_sha256": "8f4f7e8174105ffc73484a536e6a8ed1b9162e5e3627f0081bad81379a226faa",
+  "source_object": "bend_lap_path",
+  "source_blend": "C:\\Users\\Jonah M-P\\OneDrive - Queensland University of Technology\\Semester 8\\EGH490 -- Airspeeder\\Footage & Photos\\Track Model\\the_bend_adelaide.blend",
+  "captured_from_unsaved_edit_mode": true
+}

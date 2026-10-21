@@ -1,0 +1,22 @@
+{
+  "vertices": 57,
+  "lap_length_m": 4931.486,
+  "direction": "clockwise",
+  "longest_segment_m": 566.019,
+  "raw_xyz_bounds_m": [
+    [
+      -462.1817626953125,
+      423.1785888671875
+    ],
+    [
+      -508.9635925292969,
+      709.3544311523438
+    ],
+    [
+      4.30640172958374,
+      4.30640172958374
+    ]
+  ],
+  "preview_display_height_m": 40.0,
+  "note": "Display height only. Road alignment and flight clearance remain unverified."
+}

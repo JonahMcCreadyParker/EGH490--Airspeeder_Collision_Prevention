@@ -1,0 +1,129 @@
+{
+  "frame": "Blender world XYZ; +X east, +Y north, +Z up",
+  "maximum_sample_spacing_m": 2.0,
+  "samples": 2499,
+  "missing_samples": 0,
+  "sampled_min_surface_z_m": 0.3814402222633362,
+  "sampled_max_surface_z_m": 8.837078094482422,
+  "requested_sampled_clearance_m": 10.0,
+  "pad_top_z_m": 20.0,
+  "proposed_constant_flight_z_m": 25.0,
+  "hit_objects": {
+    "1roadcesurface_02": 101,
+    "1roadcesurface_03": 64,
+    "1roadcesurface_04": 36,
+    "1roadfcesurface_05": 168,
+    "pittotrackline2": 1,
+    "1roadracesurface_06": 221,
+    "1roadcesurface_07": 12,
+    "1roadcesurface_08": 40,
+    "1roadcesurface_09": 13,
+    "1roadcesurface_10": 190,
+    "1roadesurface_11": 23,
+    "1roadesurface_12": 82,
+    "1roadesurface_13": 205,
+    "1roadcesurface_14": 26,
+    "1roadcesurface_15": 45,
+    "1roadcesurface_16": 22,
+    "1roadesurface_17": 202,
+    "1roadcesurface_18": 13,
+    "1roadcesurface_19": 19,
+    "1roadcesurface_20": 12,
+    "1roadcesurface_21": 56,
+    "1roadcesurface_22": 200,
+    "1roadcesurface_23": 15,
+    "1roadcesurface_24": 107,
+    "1roadcesurface_25": 18,
+    "1roadcesurface_26": 162,
+    "1roadcesurface_27": 240,
+    "1roadesurface_28": 41,
+    "1roadcesurface_29": 49,
+    "1roadacesurface_30": 18,
+    "1roadcesurface_01": 97,
+    "starteroverpass_001": 1
+  },
+  "highest_samples": [
+    {
+      "section": "lap",
+      "distance_m": 3878.6203501871873,
+      "x_m": -233.5780653520064,
+      "y_m": -150.85545349121094,
+      "surface_z_m": 8.837078094482422,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3876.662631064434,
+      "x_m": -234.6291170987216,
+      "y_m": -149.20380147298178,
+      "surface_z_m": 8.834850311279297,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3880.5780693099405,
+      "x_m": -232.5270136052912,
+      "y_m": -152.5071055094401,
+      "surface_z_m": 8.825298309326172,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3874.704911941681,
+      "x_m": -235.68016884543678,
+      "y_m": -147.5521494547526,
+      "surface_z_m": 8.824382781982422,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3882.5357884326936,
+      "x_m": -231.475961858576,
+      "y_m": -154.15875752766928,
+      "surface_z_m": 8.809001922607422,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3872.747192818928,
+      "x_m": -236.731220592152,
+      "y_m": -145.90049743652344,
+      "surface_z_m": 8.808361053466797,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3884.493507555447,
+      "x_m": -230.4249101118608,
+      "y_m": -155.81040954589844,
+      "surface_z_m": 8.792217254638672,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3870.789473696175,
+      "x_m": -237.7822723388672,
+      "y_m": -144.24884541829428,
+      "surface_z_m": 8.78840160369873,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3886.4512266782003,
+      "x_m": -229.3738583651456,
+      "y_m": -157.4620615641276,
+      "surface_z_m": 8.774822235107422,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "lap",
+      "distance_m": 3868.831754573421,
+      "x_m": -238.83332408558238,
+      "y_m": -142.5971934000651,
+      "surface_z_m": 8.76533031463623,
+      "hit_object": "1roadcesurface_26"
+    }
+  ],
+  "first_missing_samples": [],
+  "note": "Review before flight. Rays hit the topmost evaluated mesh surface, not a semantic road label. Sampling does not prove continuous clearance or account for vehicle size or tracking error."
+}

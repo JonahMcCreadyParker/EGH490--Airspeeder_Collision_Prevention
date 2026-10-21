@@ -1,0 +1,136 @@
+{
+  "samples": 4955,
+  "maximum_sample_spacing_m": 2,
+  "missing_samples": 0,
+  "sampled_min_surface_z_m": 0.38144612312316895,
+  "sampled_max_surface_z_m": 8.997764587402344,
+  "hit_objects": {
+    "1roadcesurface_02": 184,
+    "1roadcesurface_03": 130,
+    "1roadcesurface_04": 72,
+    "1roadfcesurface_05": 334,
+    "1roadracesurface_06": 434,
+    "1roadcesurface_07": 24,
+    "1roadcesurface_08": 80,
+    "1roadcesurface_09": 25,
+    "1roadcesurface_10": 379,
+    "1roadesurface_11": 42,
+    "1roadesurface_12": 165,
+    "1roadesurface_13": 404,
+    "1roadcesurface_14": 52,
+    "1roadcesurface_15": 91,
+    "1roadcesurface_16": 44,
+    "1roadesurface_17": 404,
+    "1roadcesurface_18": 24,
+    "1roadcesurface_19": 38,
+    "1roadcesurface_20": 24,
+    "1roadcesurface_21": 113,
+    "1roadcesurface_22": 402,
+    "1roadcesurface_23": 28,
+    "1roadcesurface_24": 214,
+    "1roadcesurface_25": 36,
+    "1roadcesurface_26": 321,
+    "1roadcesurface_27": 479,
+    "1roadesurface_28": 82,
+    "1roadcesurface_29": 98,
+    "1roadacesurface_30": 38,
+    "1roadcesurface_01": 192,
+    "starteroverpass_001": 2
+  },
+  "highest_samples": [
+    {
+      "section": "smooth",
+      "distance_m": 3904,
+      "x_m": -228.62511954889285,
+      "y_m": -148.30786479691292,
+      "surface_z_m": 8.997764587402344,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3902,
+      "x_m": -229.7519461144644,
+      "y_m": -146.65557703965433,
+      "surface_z_m": 8.997232437133789,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3892,
+      "x_m": -229.04763739510776,
+      "y_m": -148.24263500384356,
+      "surface_z_m": 8.98914623260498,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3900,
+      "x_m": -230.91831120472708,
+      "y_m": -145.03095360746102,
+      "surface_z_m": 8.986676216125488,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3894,
+      "x_m": -227.76574339340024,
+      "y_m": -149.7495422697651,
+      "surface_z_m": 8.986346244812012,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3906,
+      "x_m": -227.5400039108367,
+      "y_m": -149.9878355579739,
+      "surface_z_m": 8.985654830932617,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3890,
+      "x_m": -230.43496318912625,
+      "y_m": -146.80203542684416,
+      "surface_z_m": 8.977474212646484,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3898,
+      "x_m": -232.12208177230934,
+      "y_m": -143.43384356020593,
+      "surface_z_m": 8.968438148498535,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "smooth",
+      "distance_m": 3908,
+      "x_m": -226.49770452626024,
+      "y_m": -151.6947037106897,
+      "surface_z_m": 8.96800422668457,
+      "hit_object": "1roadcesurface_26"
+    },
+    {
+      "section": "raw",
+      "distance_m": 3896,
+      "x_m": -227.06820392850923,
+      "y_m": -151.62395916440715,
+      "surface_z_m": 8.957998275756836,
+      "hit_object": "1roadcesurface_26"
+    }
+  ],
+  "first_missing_samples": [],
+  "frame": "Blender world XYZ; existing Gazebo alignment retained",
+  "pad_top_z_m": 4.375,
+  "proposed_constant_flight_z_m": 25,
+  "requested_sampled_clearance_m": 10,
+  "route_file": "bend_lap_path_blender_20261022_v2.csv",
+  "route_sha256": "57d43aa990d9a5eb46ba02b125959dfce73407baba9747933ec87042845c2574",
+  "source_object": "bend_lap_path",
+  "source_blend": "C:\\Users\\Jonah M-P\\OneDrive - Queensland University of Technology\\Semester 8\\EGH490 -- Airspeeder\\Footage & Photos\\Track Model\\the_bend_adelaide.blend",
+  "sections": [
+    "raw",
+    "smooth"
+  ],
+  "note": "Live Blender scene topmost-surface raycasts; not continuous swept-volume clearance proof."
+}
