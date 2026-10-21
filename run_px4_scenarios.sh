@@ -53,6 +53,12 @@ worker() {
             exec "$QGC"
             ;;
 
+        gazebo-race)
+            WORLD="$WORKSPACE/simulation/worlds/bend_px4_race.sdf"
+            GUI_CONFIG="$WORKSPACE/simulation/gui/bend_px4_race.config"
+            worker gazebo
+            ;;
+
         gazebo)
             setup_gazebo
             set +m
@@ -77,7 +83,7 @@ worker() {
             trap 'exit 0' HUP INT TERM
 
             setsid gz sim -r --render-engine ogre -v 3 \
-                --gui-config "$WORKSPACE/simulation/gui/bend_px4.config" \
+                --gui-config "${GUI_CONFIG:-$WORKSPACE/simulation/gui/bend_px4.config}" \
                 "$WORLD" &
 
             gz_process_group=$!
@@ -91,7 +97,8 @@ worker() {
                 --ros-args -r /world/bend_px4/clock:=/clock
             ;;
 
-        px4)
+        px4|px4-race1|px4-race2)
+            local role=$1
             setup_gazebo
             source "$HOME/.venvs/px4-v1.16/bin/activate"
 
@@ -106,6 +113,30 @@ worker() {
             export PX4_GZ_FOLLOW_OFFSET_X=-8
             export PX4_GZ_FOLLOW_OFFSET_Y=-8
             export PX4_GZ_FOLLOW_OFFSET_Z=6
+
+            if [[ "$role" == px4-race* ]]; then
+                local instance=0
+                [[ "$role" == px4-race2 ]] && instance=1
+                export PX4_UXRCE_DDS_NS="vehicle_$((instance+1))"
+                export PX4_SYS_AUTOSTART=4001 PX4_SIM_MODEL=gz_x500
+                export PX4_GZ_SIM_RENDER_ENGINE=ogre
+                unset PX4_GZ_FOLLOW
+                if (( instance == 0 )); then
+                    export PX4_GZ_FOLLOW=1
+                else
+                    export PX4_GZ_MODEL_POSE="-441.377991,-47.982540,4.875"
+                    # Serialize spawning after the lead instance connects.
+                    timeout 120s ros2 topic echo /vehicle_1/fmu/out/vehicle_status_v1 \
+                        px4_msgs/msg/VehicleStatus --qos-reliability best_effort --once >/dev/null
+                fi
+                local state_dir="$HOME/.ros/airspeeder/px4_race/instance_$instance"
+                mkdir -p "$state_dir"
+                if [[ ! -f "$state_dir/parameters.bson" ]]; then
+                    cp "$PX4/build/px4_sitl_default/rootfs/parameters.bson" "$state_dir/parameters.bson"
+                fi
+                # Known simulated sensor calibration; isolated from the single-drone params.
+                export PX4_PARAM_CAL_MAG0_XOFF=0 PX4_PARAM_CAL_MAG0_YOFF=0 PX4_PARAM_CAL_MAG0_ZOFF=0
+            fi
 
             # Use Gazebo simulation time from startup.
             export PX4_PARAM_UXRCE_DDS_SYNCT=0
@@ -134,9 +165,25 @@ worker() {
             trap cleanup_px4 EXIT
             trap 'exit 0' HUP INT TERM
 
-            setsid make px4_sitl gz_x500 <&0 &
+            if [[ "$role" == px4 ]]; then
+                setsid make px4_sitl gz_x500 <&0 &
+            else
+                setsid "$PX4/build/px4_sitl_default/bin/px4" \
+                    "$PX4/build/px4_sitl_default/etc" -i "$instance" -w "$state_dir" <&0 &
+            fi
             px4_process_group=$!
             wait "$px4_process_group"
+            ;;
+
+        race)
+            setup_ros
+            cd "$WORKSPACE"
+            exec /usr/bin/python3 scripts/px4_bend_race.py \
+                --gap "${BEND_RACE_GAP_M:-14}" \
+                --gap-amplitude "${BEND_RACE_GAP_AMPLITUDE_M:-8}" \
+                --gap-period "${BEND_RACE_GAP_PERIOD_S:-60}" \
+                --lateral-offset "${BEND_RACE_LATERAL_OFFSET_M:-1}" \
+                --waypoint-radius "${BEND_RACE_WAYPOINT_RADIUS_M:-3}"
             ;;
 
         lap)
@@ -174,6 +221,10 @@ worker() {
 }
 
 attach_session() {
+    if [[ "${BEND_DETACHED:-0}" == 1 ]]; then
+        printf "PX4 scenario running. Attach with: tmux -L airspeeder_px4 attach -t airspeeder_px4\n"
+        exit 0
+    fi
     exec tmux -L airspeeder_px4 attach-session -t "$SESSION"
 }
 
@@ -265,9 +316,13 @@ printf '\nAirspeeder PX4 scenario selection\n\n'
 printf '  1. Bend manual takeoff / hover / landing\n'
 printf '  2. Bend automated 10 m out-and-back flight\n'
 printf '  3. Bend complete clockwise lap (automatic flight)\n'
+printf '  4. Bend two-vehicle race (variable gap and racing line)\n'
 printf '  0. Exit\n\n'
 
-read -r -p 'Select a scenario [1]: ' choice
+choice=${BEND_SCENARIO:-}
+if [[ -z "$choice" ]]; then
+    read -r -p 'Select a scenario [1]: ' choice
+fi
 choice=${choice:-1}
 
 case "$choice" in
@@ -276,7 +331,7 @@ case "$choice" in
         ;;
     1)
         ;;
-    2|3)
+    2|3|4)
         [[ -f "$WORKSPACE/scripts/px4_short_route.py" ]] || {
             printf 'Missing scripts/px4_short_route.py\n' >&2
             exit 1
@@ -300,6 +355,13 @@ if [[ "$choice" == 3 ]]; then
     done
 fi
 
+if [[ "$choice" == 4 ]]; then
+    route_worker=race
+    for file in scripts/px4_bend_race.py scripts/bend_race_geometry.py simulation/worlds/bend_px4_race.sdf simulation/gui/bend_px4_race.config; do
+        [[ -f "$WORKSPACE/$file" ]] || { printf "Missing %s\n" "$file" >&2; exit 1; }
+    done
+fi
+
 # exec 9> /tmp/airspeeder_px4_startup.log
 # BASH_XTRACEFD=9
 # set -x
@@ -314,7 +376,11 @@ mux set-option -gw automatic-rename off
 mux respawn-window -k -t "$SESSION:Agent" \
     bash "$SCRIPT" --worker agent
 
-for item in QGC:qgc Gazebo:gazebo Clock:clock PX4:px4; do
+workers="QGC:qgc Gazebo:gazebo Clock:clock PX4:px4"
+if [[ "$choice" == 4 ]]; then
+    workers="QGC:qgc Gazebo:gazebo-race Clock:clock PX4-1:px4-race1 PX4-2:px4-race2"
+fi
+for item in $workers; do
     name=${item%%:*}
     role=${item#*:}
 
@@ -322,7 +388,7 @@ for item in QGC:qgc Gazebo:gazebo Clock:clock PX4:px4; do
         bash "$SCRIPT" --worker "$role"
 done
 
-if [[ "$choice" == 2 || "$choice" == 3 ]]; then
+if [[ "$choice" == 2 || "$choice" == 3 || "$choice" == 4 ]]; then
     mux new-window -d -t "$SESSION:" -n Route \
         bash "$SCRIPT" --worker "$route_worker"
 

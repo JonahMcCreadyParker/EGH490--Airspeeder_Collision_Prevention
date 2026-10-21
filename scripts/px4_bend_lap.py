@@ -27,8 +27,8 @@ def topic(name, message_type):
 
 
 class BendLap(Node):
-    def __init__(self):
-        super().__init__("px4_bend_lap")
+    def __init__(self, *, node_name="px4_bend_lap", namespace="", parameter_overrides=None):
+        super().__init__(node_name, namespace=namespace, parameter_overrides=parameter_overrides)
         if not self.get_parameter("use_sim_time").value:
             raise ValueError("Run with --ros-args -p use_sim_time:=true")
         workspace = Path(__file__).resolve().parents[1]
@@ -40,8 +40,11 @@ class BendLap(Node):
             "waypoint_acceptance_radius_m": 2.5, "route_corridor_m": 3.0,
             "trajectory_mode": "smooth", "acceleration_feedforward": True,
             "lap_tangential_acceleration_mps2": 1.75,
+            "command_source_system": 250,
         }
         self.options = {k: self.declare_parameter(k, v, descriptor=ParameterDescriptor(read_only=True)).value for k, v in defaults.items()}
+        if not 1 <= int(self.options["command_source_system"]) <= 255:
+            raise ValueError("command_source_system must be between 1 and 255.")
         self.height = float(self.options["flight_z_m"])
         self.cruise = float(self.options["cruise_speed_mps"])
         if not math.isfinite(self.height) or not 25 <= self.height <= 40:
@@ -94,20 +97,20 @@ class BendLap(Node):
         self.log_file = None
         self.log_path = None
         self.positions_file, self.waypoints = None, None
-        self.heartbeat_pub = self.create_publisher(OffboardControlMode, "/fmu/in/offboard_control_mode", 10)
-        self.setpoint_pub = self.create_publisher(TrajectorySetpoint, "/fmu/in/trajectory_setpoint", 10)
-        self.command_pub = self.create_publisher(VehicleCommand, "/fmu/in/vehicle_command", 10)
+        self.heartbeat_pub = self.create_publisher(OffboardControlMode, "fmu/in/offboard_control_mode", 10)
+        self.setpoint_pub = self.create_publisher(TrajectorySetpoint, "fmu/in/trajectory_setpoint", 10)
+        self.command_pub = self.create_publisher(VehicleCommand, "fmu/in/vehicle_command", 10)
         self._telemetry_subs = []
         for key, message_type, name in (
-            ("position", VehicleLocalPosition, "/fmu/out/vehicle_local_position"),
-            ("status", VehicleStatus, "/fmu/out/vehicle_status"),
-            ("landed", VehicleLandDetected, "/fmu/out/vehicle_land_detected"),
+            ("position", VehicleLocalPosition, "fmu/out/vehicle_local_position"),
+            ("status", VehicleStatus, "fmu/out/vehicle_status"),
+            ("landed", VehicleLandDetected, "fmu/out/vehicle_land_detected"),
         ):
             self._telemetry_subs.append(self.create_subscription(
                 message_type, topic(name, message_type),
                 lambda msg, key=key: self.receive(key, msg), qos_profile_sensor_data))
         self._ack_sub = self.create_subscription(VehicleCommandAck,
-            topic("/fmu/out/vehicle_command_ack", VehicleCommandAck), self.receive_ack, qos_profile_sensor_data)
+            topic("fmu/out/vehicle_command_ack", VehicleCommandAck), self.receive_ack, qos_profile_sensor_data)
         self._timer = self.create_timer(0.05, self.tick)
         self.get_logger().info(
             f"Bend lap: world Z={self.height:.1f}m, cruise cap={self.cruise:.1f}m/s, "
@@ -139,7 +142,7 @@ class BendLap(Node):
                                        f"estimated closest={event['measured_closest_distance_m']} m")
 
     def receive_ack(self, message):
-        if (message.target_system, message.target_component, message.command) != (250, 191, self.pending_command):
+        if (message.target_system, message.target_component, message.command) != (int(self.options["command_source_system"]), 191, self.pending_command):
             return
         self.get_logger().info(f"ACK: command={message.command}, result={message.result}")
         if message.result not in (0, 5):
@@ -162,7 +165,7 @@ class BendLap(Node):
         if command_id == VehicleCommand.VEHICLE_CMD_NAV_LAND:
             msg.param4 = msg.param5 = msg.param6 = msg.param7 = math.nan
         msg.target_system, msg.target_component = int(status.system_id), int(status.component_id)
-        msg.source_system, msg.source_component, msg.from_external = 250, 191, True
+        msg.source_system, msg.source_component, msg.from_external = int(self.options["command_source_system"]), 191, True
         self.last_command, self.pending_command = self.now(), command_id
         self.command_pub.publish(msg)
 
@@ -253,12 +256,18 @@ class BendLap(Node):
         self.change(phase)
         self.get_logger().info(f"{phase}: {plan.distance[-1]:.1f}m; nominal duration {plan.duration:.1f}s")
 
+    def expected_pad_xy(self):
+        return self.raw_route[0][:2]
+
+    def reference_rate(self, dt):
+        return 1.0
+
     def make_alignment(self, position):
         self.frame = LocalFrame(self.world, position.ref_lat, position.ref_lon, position.ref_alt)
         self.home = (position.x, position.y, position.z)
         self.home_world = self.frame.from_ned(self.home)
 
-        pad_xy = self.raw_route[0][:2]
+        pad_xy = self.expected_pad_xy()
         expected_home_z = 4.3 + 0.15/2 + 0.25
 
         if (math.dist(self.home_world[:2], pad_xy) > 1.5
@@ -346,7 +355,7 @@ class BendLap(Node):
         if not valid or self.reset_counters != (position.xy_reset_counter, position.z_reset_counter, position.ref_timestamp):
             self.fail("Position invalid or estimator reference reset.")
             return
-        moving = self.phase in ("TAKEOFF", "APPROACH", "LAP", "RETURN")
+        moving = self.phase in ("TAKEOFF", "APPROACH", "LAP", "RETURN", "GRID")
         if moving and (not armed or not offboard):
             self.finish("PX4 left armed Offboard mode; controller stopped.", True)
             return
@@ -354,9 +363,9 @@ class BendLap(Node):
             self.fail(self.command_error)
             return
         cross_track = 0.0
-        if moving:
+        if moving and self.phase != "GRID":
             error = math.dist(xyz, self.reference)
-            factor = max(0.0, min(1.0, (5.0-error)/2.0))
+            factor = max(0.0, min(1.0, (5.0-error)/2.0))*self.reference_rate(dt)
             self.tracking_factor = factor
             self.plan_time = min(self.plan.duration, self.plan_time+dt*factor)
             self.reference, velocity, self.plan_distance, self.plan_index = self.plan.sample(self.plan_time)
@@ -393,7 +402,7 @@ class BendLap(Node):
                 self.fail("Arming failed or PX4 left Offboard mode.")
             else:
                 self.command(VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1)
-        elif moving:
+        elif moving and self.phase != "GRID":
             reached = (self.plan_time >= self.plan.duration and math.dist(xyz, self.plan.points[-1]) < 0.5
                        and math.hypot(*speed) < 0.3)
             self.settled_since = (self.settled_since if self.settled_since is not None else now) if reached else None

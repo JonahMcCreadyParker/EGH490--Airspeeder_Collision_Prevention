@@ -57,3 +57,92 @@ class ControllerGuardTests(unittest.TestCase):
         n.command.assert_called_once_with(VehicleCommand.VEHICLE_CMD_NAV_LAND)
         n=self.state();n.command=Mock();n.samples['status'][0].nav_state=VehicleStatus.NAVIGATION_STATE_POSCTL
         BendLap.fail(n,'test');n.command.assert_not_called()
+
+
+class RaceGuardTests(unittest.TestCase):
+    def test_separate_command_topics_and_sources(self):
+        import rclpy
+        from px4_bend_race import Race,Racer
+        rclpy.init(args=[])
+        a=b=None
+        try:
+            race=Race();a=Racer(race,1);race.vehicles.append(a);race.centre_route=a.world_route[:];b=Racer(race,2)
+            self.assertEqual(a.command_pub.topic_name,'/vehicle_1/fmu/in/vehicle_command')
+            self.assertEqual(b.command_pub.topic_name,'/vehicle_2/fmu/in/vehicle_command')
+            self.assertNotEqual(a.options['command_source_system'],b.options['command_source_system'])
+            self.assertEqual(a.cruise,23);self.assertEqual(b.cruise,25)
+            self.assertGreater(__import__('math').dist(a.expected_pad_xy(),b.expected_pad_xy()),8)
+        finally:
+            if a:a.destroy_node()
+            if b:b.destroy_node()
+            rclpy.shutdown()
+
+    def test_race_abort_keeps_pilot_override(self):
+        from px4_bend_race import Race
+        n=ControllerGuardTests().state()
+        n.command=Mock();n.done=False
+        n.samples['status'][0].nav_state=VehicleStatus.NAVIGATION_STATE_POSCTL
+        n.fail=lambda reason:BendLap.fail(n,reason)
+        race=Race();race.vehicles=[n]
+        race.abort('separation')
+        n.command.assert_not_called();n.finish.assert_called_once()
+
+    def test_stale_relative_telemetry_aborts_before_pacing(self):
+        from px4_bend_race import Race
+        race=Race();race.started=1
+        nodes=[]
+        for stamp in (10000000,8000000):
+            nodes.append(NS(done=False,exit_code=0,frame=object(),centre_plan=object(),now=lambda:10.,
+                            samples={'position':(NS(timestamp_sample=stamp),10.)},fail=Mock()))
+        race.vehicles=nodes
+        race.update()
+        self.assertTrue(race.failed);self.assertIsNone(race.measurement)
+        for n in nodes:n.fail.assert_called_once()
+
+    def test_namespace_identity_mismatch_stops_before_commands(self):
+        from px4_bend_race import Racer
+        n=Racer.__new__(Racer)
+        n.samples={};n.now=lambda:10.;n.phase='WAITING';n.number=2;n.done=False;n.finish=Mock()
+        Racer.receive(n,'status',NS(system_id=1))
+        n.finish.assert_called_once()
+
+    def test_fresh_but_misaligned_relative_timestamps_abort(self):
+        from px4_bend_race import Race
+        race=Race();race.started=1
+        race.vehicles=[NS(done=False,exit_code=0,frame=object(),centre_plan=object(),now=lambda:10.,
+                          samples={'position':(NS(timestamp_sample=t),10.)},fail=Mock())
+                       for t in (10000000,9800000)]
+        race.update()
+        self.assertTrue(race.failed);self.assertIsNone(race.measurement)
+
+    def test_relative_separation_uses_each_estimator_origin(self):
+        from px4_bend_race import Race
+        from bend_lap_geometry import Trajectory
+        race=Race()
+        for origin in (0.,100.):
+            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,x=0.,y=0.,z=25.,
+                 vx=0.,vy=0.,vz=0.,xy_reset_counter=0,z_reset_counter=0,ref_timestamp=1)
+            frame=NS(from_ned=lambda xyz,o=origin:(xyz[0]+o,xyz[1],xyz[2]))
+            n=NS(done=False,exit_code=0,frame=frame,now=lambda:10.,phase='WAITING',
+                 samples={'position':(p,10.)},reset_counters=(0,0,1),
+                 centre_plan=Trajectory([(-origin,0,25),(100-origin,0,25)]),
+                 centre_index=int(origin),fail=Mock())
+            race.vehicles.append(n)
+        race.update()
+        self.assertFalse(race.failed)
+        self.assertAlmostEqual(race.measurement['separation'],100.)
+
+    def test_emergency_separation_guard_requests_abort(self):
+        from px4_bend_race import Race
+        from bend_lap_geometry import Trajectory
+        race=Race()
+        for y in (0.,3.):
+            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,x=0.,y=y,z=25.,
+                 vx=0.,vy=0.,vz=0.,xy_reset_counter=0,z_reset_counter=0,ref_timestamp=1)
+            n=NS(done=False,exit_code=0,frame=NS(from_ned=lambda xyz:xyz),now=lambda:10.,phase='GRID',
+                 samples={'position':(p,10.)},reset_counters=(0,0,1),
+                 centre_plan=Trajectory([(0,0,25),(100,0,25)]),centre_index=0,fail=Mock())
+            race.vehicles.append(n)
+        race.update()
+        self.assertTrue(race.failed)
+        for n in race.vehicles:n.fail.assert_called_once()
