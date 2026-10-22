@@ -33,17 +33,27 @@ airspeeder_ws/
 
 ## PX4 Bend race
 
-### Live single-window dashboard
+### Single-window dashboard — recorded rendering or live SITL
 
-Run `./run_dashboard.sh` inside Ubuntu for the native Qt **Race Observatory**. It builds the small GUI/camera components using the installed libraries, then starts the complete two-vehicle race in one window: embedded RViz track/envelope panes, vehicle 1/2 first-person or external-follow camera selection, live vehicle telemetry, layered CV/CA risk, race progress, connection/event tabs, and delayed live prediction-error scoring.
+Run `./run_dashboard.sh` inside Ubuntu for the native Qt **Race Observatory**. The default is now **recorded race replay with fresh Gazebo camera rendering**, using the latest completed race. The single window contains embedded RViz track/envelope panes, vehicle 1/2 first-person or external-follow camera selection, recorded positions/velocities, layered CV/CA risk, original-run results, connections and delayed causal prediction-error scoring. It does not play recorded video.
 
-Normal single-window startup:
+The top-down pane shows a muted 15 m-wide band around the route guides behind the coloured vehicle trails; this is schematic context, not surveyed road boundaries. Startup fits the full route and recorded paths to the actual pane with a small margin, keeping north up. **Fit lap** restores that framing after manual panning/zooming or resizing the pane.
+
+Normal replay startup:
 
 ```bash
 ./run_dashboard.sh
+# Select a particular completed recording:
+./run_dashboard.sh --race ~/.ros/airspeeder/px4_laps/race_<run-id>
+# The existing live simulation remains available explicitly:
+./run_dashboard.sh --mode live
 ```
 
-Gazebo runs as a server with OGRE camera rendering. The DDS Agent, clock bridge, both PX4 instances and race controller run in the background. A local heartbeat-only MAVLink helper supplies ground-station presence without opening QGroundControl. No tmux, Gazebo GUI, QGC or standalone RViz window is launched. The race starts automatically after readiness checks; close the dashboard to request landing through the existing race controller and wait for both vehicles to disarm before its owned services stop. Startup/shutdown state and service logs appear under **Connections**, with logs in `~/.ros/airspeeder/dashboard_runs/`. An existing simulation is detected and left alone.
+Replay starts only a headless OGRE Gazebo server and replay bridge. A native pose player moves static, visual-only copies of the existing X500 meshes using timestamped recorded world positions; no PX4, DDS Agent, ground-station heartbeat, motor/sensor plugins or physics system runs. Camera frames are newly rendered at the requested rate. **Pause / Play**, **Restart**, and the timeline slider control a single recorded cursor for camera poses, telemetry, RViz and risk. Playback is 1×, stops at the end, and closing the window stops its replay services without landing commands. Existing simulations are detected and left alone.
+
+The shared interval comes from both `positions.csv` lap streams, allowing causal history and trimming 2 s at the end. Takeoff/landing are not present in these streams. Position interpolation affects rendering only; risk fits use recorded samples at or before the cursor. Recorded attitude/RPM are unavailable in this dataset: yaw is reconstructed from recent horizontal motion, roll/pitch stay level, and rotor dynamics are not reproduced. These images visualize measured race positions. **Recorded t** is the data cursor; camera **render t** is the independently advancing Gazebo render clock. Pausing freezes the cursor/poses and retains fresh rendering. Invalid/gapped recorded history suppresses risk; the renderer holds its last valid pose across a gap. The Race tab labels its original-run results as final recording results, not progress at the cursor. Prediction-error statistics reset on seeks/restarts; future recording samples never enter prediction inputs.
+
+In `--mode live`, the DDS Agent, clock bridge, both PX4 instances and race controller run in the background. A local heartbeat-only MAVLink helper supplies ground-station presence without opening QGroundControl. The race starts automatically after readiness checks; closing requests landing and waits for disarming before stopping owned services. Both modes use one window without tmux, a Gazebo GUI, QGC or separate RViz windows. Service status and logs appear under **Connections**, with logs in `~/.ros/airspeeder/dashboard_runs/`.
 
 To monitor a race launched through the existing tmux workflow instead:
 
@@ -51,18 +61,34 @@ To monitor a race launched through the existing tmux workflow instead:
 ./run_dashboard.sh --build-only
 BEND_DASHBOARD_CAMERAS=1 ./run_px4_scenarios.sh
 # Choose option 4; then, in another terminal:
-./run_dashboard.sh --attach --skip-build
+./run_dashboard.sh --mode live --attach --skip-build
 ```
 
-Camera support generates a local server configuration from the existing PX4 server configuration, preserves its systems, selects **OGRE** for sensor rendering, and adds three camera-only spectator models (640×360 at 10 Hz). Forward cameras follow each aircraft's actual pose; the external image recreates the current vehicle-1 follow offset (-4.46, -4.46, +6 m) in a streamed camera. Camera models have no aircraft collision/mass/control modifications. In the tmux workflow, this optional instrumentation requires a simulation restart; omitting its flag retains ordinary race startup and telemetry/risk monitoring with an unavailable image panel.
+Both modes use **OGRE** and three camera-only spectator models, defaulting to **640×360 at 30 Hz** (previously 10 Hz). Live mode preserves the existing PX4 server systems; replay removes dynamics/sensor systems except camera rendering and scene broadcasting, then adds the recorded pose player. The image bridge passes source pixels without resizing or compression; the GUI fits them into its pane while preserving aspect ratio. The old standalone Gazebo viewport had a window-dependent resolution rather than a fixed native video mode. Cameras follow each model's current pose; the external view retains the vehicle-1 offset (-4.46, -4.46, +6 m). In the manual tmux workflow, camera instrumentation requires a simulation restart; omitting its flag retains ordinary live startup with an unavailable image panel.
+
+Camera settings are startup options; restart the simulation to apply them. HD is available as an explicit trial; the lower resolution remains the default for smoother delivery:
+
+```bash
+./run_dashboard.sh --camera-width 640 --camera-height 360
+# Explicit HD settings:
+./run_dashboard.sh --camera-width 1280 --camera-height 720 --camera-rate 30
+```
+
+`--skip-build` also regenerates the camera configuration, so these options work without recompilation once the camera plugin has been built. For the manual tmux workflow, pass the same options to `--build-only` before launching Gazebo. Rates are per simulation second, so actual wall-clock FPS can be lower when the simulation runs slower than real time. During an existing race, measure the currently selected stream using `/usr/bin/python3 scripts/check_dashboard_video.py --seconds 30 --output /tmp/video_rate.json` from a sourced ROS terminal. This reports delivered ROS FPS, timestamp-based rate, frame intervals, resolution and simulation real-time factor; it does not measure GUI paint FPS.
+
+Initial shared-domain trials on 22 October averaged 14.8 delivered FPS at 1280×720 and 26.0 FPS at 640×360, both requested at 30 Hz, but camera switching exposed telemetry/clock guard stops. Video now uses its own ROS domain (default **42**, configurable with `--video-domain`, which must differ from the flight domain), keeping image payloads and camera-bridge discovery out of flight/clock communications. Flight, risk and controller topics remain on their existing domain. The GUI keeps only the newest queued image and polls at 15 ms. No timestamp limits or flight parameters were relaxed. A subsequent isolated-video 45 s lap sample averaged 21.9 delivered FPS at 640×360 with roughly 1.0 simulation real-time factor. These are machine/workload-specific measurements, not guaranteed frame rates or GUI paint-FPS measurements. Both diagnostic scripts accept `--video-domain` for nondefault video setups.
+
+A fresh-render replay trial at the same 640×360 / 30 Hz settings averaged 19.9 delivered FPS over 44.6 s; a subsequent 19.8 s sample averaged 17.9 FPS, both with roughly 1.0 timeline real-time factor. These are different runs/segments from the earlier 21.9 FPS live sample, so this is not a controlled performance comparison, but it does not show an improvement from removing PX4/physics. Rendering, image transfer, RViz and research calculations still run. In replay the FPS probe's real-time-factor field measures recorded cursor progression; the render clock keeps advancing even while the cursor is paused.
+
+Opt-in playback integration check: `/usr/bin/python3 scripts/check_dashboard_replay.py --output /tmp/replay_check.json`. It pauses, seeks, checks Gazebo poses against recorded positions, checks changing images/CA risk/end auto-pause, restarts playback, and confirms no flight processes are running. Native pose/timeline checks run with `ctest --test-dir build/airspeeder_dashboard --output-on-failure`.
 
 Only the selected camera is bridged into ROS; changing the selector switches that image bridge instead of streaming all three views simultaneously. The camera header reports delivered frame rate, resolution and source time. One dashboard instance is permitted at a time to prevent competing observers/controls. In `--attach` mode, closing it cleans up only its observer and image bridge, while the external race continues. `--build-only` prepares binaries without starting a simulation; `--skip-build` reuses them.
 
-The observer reads namespaced PX4 estimates and converts each estimator's geographic origin to the existing common Gazebo world frame. It applies source-time, estimator validity/reset, clock-progress and inter-vehicle timestamp guards before risk calculations. Causal position history drives the same CV/CA and layered-envelope functions used by replay. Missing or stale data clears risk output. Display frame transforms and observation topics are separate from flight commands. Managed startup/shutdown delegates flight and landing to the existing race controller.
+The live-mode observer reads namespaced PX4 estimates and converts each estimator's geographic origin to the existing common Gazebo world frame. It applies source-time, estimator validity/reset, clock-progress and inter-vehicle timestamp guards before risk calculations. Causal position history drives the same CV/CA and layered-envelope functions used by recorded mode. Missing or stale data clears risk output. Replay reads world-position files directly and never publishes synthetic PX4 messages. Live startup/shutdown delegates flight and landing to the existing race controller.
 
 **Vehicles** shows measured world position/velocity, speed, sample time and current mode/arming state. **Risk & layers** shows CPA/TCPA (future and the displayed 2 s window), separation/closure, dimensions, normalized clearances, entry times and layer occupancy. **Race** consumes the controller's read-only `/airspeeder/race/metrics` feed: phase, sampled lap elapsed time, reference/cross-track extrema, minimum sampled interior speed (excluding the first/last 120 m of planned progress), and ordered waypoint results. These race settings/progress fields never enter the research risk calculation. Final log analysis remains authoritative for completed-run flight metrics.
 
-**Prediction error** scores both CV and CA forecasts at 0.5/1/1.5/2 s only when later PX4 observations arrive, showing matched count, position-norm RMSE/P95/maximum separately for each vehicle and model. It uses the existing timestamp matcher, rejects long interpolation gaps, and restarts statistics on clock/estimator resets. These are errors against measured PX4 estimates, not independent physical ground truth. The dashboard remains live-only; its timestamped observation interfaces leave integrated video/telemetry replay for a subsequent stage. The existing standalone RViz recorded-race viewer remains available.
+**Prediction error** scores both CV and CA forecasts at 0.5/1/1.5/2 s only when later source observations arrive (live PX4 or recorded telemetry), showing matched count, position-norm RMSE/P95/maximum separately for each vehicle and model. It uses the existing timestamp matcher, rejects long interpolation gaps, and restarts statistics on clock/estimator resets or replay seeks/restarts. These are errors against measured PX4 estimates, not independent physical ground truth. Integrated recorded-video playback is not implemented. The existing standalone RViz recorded-race viewer remains available.
 
 The inner/middle sliders change both live envelope views immediately, retaining the 100% outer envelope and common metre scale. The **Layers** checkbox, **Reset 25 / 50** and **Save defaults** controls preserve the standalone viewer's layer visibility/reset/persistence functions. Save updates only layer fractions/visibility in the selected settings JSON. Defaults remain the explicitly experimental values in `simulation/replay/risk_view.json`. Layer colors are geometry identifiers; red outer outlines indicate predicted boundary entry, not a calibrated Normal/Caution/Warning policy.
 

@@ -18,19 +18,23 @@ class DashboardCameras : public gz::sim::System,
   std::array<gz::sim::Entity,3> cameras{};
 public:
   void Configure(const gz::sim::Entity &world,
-                 const std::shared_ptr<const sdf::Element> &,
+                 const std::shared_ptr<const sdf::Element> &settings,
                  gz::sim::EntityComponentManager &ecm,
                  gz::sim::EventManager &events) override {
     gz::sim::SdfEntityCreator creator(ecm,events);
+    const auto width=settings->Get<unsigned int>("image_width",640u).first;
+    const auto height=settings->Get<unsigned int>("image_height",360u).first;
+    const auto rate=settings->Get<double>("update_rate",30.).first;
     const std::array<std::string,3> names{"vehicle_1","vehicle_2","external"};
     for (int i=0;i<3;++i) {
       const std::string xml =
         "<sdf version='1.9'><model name='dashboard_camera_"+names[i]+"'>"
         "<static>true</static><pose>0 0 30 0 0 0</pose><link name='camera_link'>"
         "<sensor name='camera' type='camera'><always_on>true</always_on>"
-        "<update_rate>10</update_rate><topic>/airspeeder/camera/"+names[i]+"/image</topic>"
+        "<update_rate>"+std::to_string(rate)+"</update_rate><topic>/airspeeder/camera/"+names[i]+"/image</topic>"
         "<camera><horizontal_fov>1.3962634</horizontal_fov>"
-        "<image><width>640</width><height>360</height><format>R8G8B8</format></image>"
+        "<image><width>"+std::to_string(width)+"</width><height>"+std::to_string(height)+
+        "</height><format>R8G8B8</format></image>"
         "<clip><near>0.08</near><far>2500</far></clip></camera>"
         "</sensor></link></model></sdf>";
       sdf::Root root;

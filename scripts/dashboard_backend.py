@@ -32,7 +32,7 @@ def topic(name, cls):
 
 
 class LiveObserver(Node):
-    def __init__(self, settings, settings_path=None):
+    def __init__(self, settings, settings_path=None,subscribe_px4=True):
         super().__init__('airspeeder_live_observer')
         self.settings = settings
         self.settings_path=settings_path
@@ -50,6 +50,8 @@ class LiveObserver(Node):
         self.race = None
         self.race_arrival = 0.
         self.lifecycle={}
+        self.source='live'
+        self.replay_state=None
         self.offsets = np.linspace(0,2,41)
         self.prediction_errors=LivePredictionErrors(settings['max_gap_s'])
         self.last_error_report=0.
@@ -59,7 +61,7 @@ class LiveObserver(Node):
         self.envelope_pub = self.create_publisher(MarkerArray,'/airspeeder/dashboard/envelopes',marker_qos)
         self.state_pub = self.create_publisher(String,'/airspeeder/dashboard/state',10)
         self.subscriptions_ = []
-        for i in range(2):
+        for i in range(2) if subscribe_px4 else ():
             self.subscriptions_.append(self.create_subscription(
                 VehicleLocalPosition,topic(f'/vehicle_{i+1}/fmu/out/vehicle_local_position',VehicleLocalPosition),
                 lambda msg,n=i:self.position(msg,n),qos_profile_sensor_data))
@@ -200,6 +202,10 @@ class LiveObserver(Node):
         payload=dict(status='LIVE' if observed else 'WAITING',reason=reason,
                      simulation_time_s=self.clock,model=self.model,vehicles=[],
                      settings=self.settings,control_status=self.control_status,lifecycle=self.lifecycle)
+        payload['source']=self.source
+        if self.source=='replay':
+            payload['status']='REPLAY' if observed else 'WAITING'
+            payload['replay']=self.replay_state
         now=time.monotonic()
         for i,v in enumerate(self.vehicles):
             value=dict(v) if v else {}
@@ -214,6 +220,7 @@ class LiveObserver(Node):
                 value.update(mode=modes.get(message.nav_state,f'Mode {message.nav_state}'),
                              armed=message.arming_state==message.ARMING_STATE_ARMED)
             payload['vehicles'].append(value)
+            if self.source=='replay':value.update(mode='Recorded position · reconstructed heading')
         payload['connections']=(
             f'Application: {self.lifecycle.get("message","Waiting for launcher")}\n'
             f'Logs: {self.lifecycle.get("log_directory","external launcher")}\n'+
@@ -226,11 +233,22 @@ class LiveObserver(Node):
             '\n\nRisk: causal 0.5 s history; CV/CA; 2 s forecast\n'
             'Frames: each estimator origin converted to common Gazebo world\n'
             'Missing or stale data suppresses risk output.')
+        if self.source=='replay':
+            payload['connections']=(
+                f'Recorded source: {self.recording.folder}\n'
+                'PX4, DDS Agent, heartbeat and aircraft physics: NOT RUNNING\n'
+                'Camera: fresh OGRE rendering; XYZ from recording; motion-derived yaw, level roll/pitch\n'
+                f'Replay state: {self.replay_state}\n'
+                f'Observation: {reason}\n'
+                'Risk uses only causal recorded position history. No flight commands or plan inputs.\n'
+                f'Application: {self.lifecycle.get("message","Starting replay")}\n'
+                f'Logs: {self.lifecycle.get("log_directory","—")}')
         payload['race_text']=self.format_race()
         track=Markers('dashboard_world',self.get_clock().now().to_msg())
         comparison=Markers('dashboard_envelopes',self.get_clock().now().to_msg())
-        flat=self.route.copy();flat[:,2]=0.
-        track.line(flat, (.3,.4,.55,.65),1.)
+        flat=self.route.copy();flat[:,2]=-.1 # Keep the background below the coloured trails.
+        # Display-only band around guide points, not surveyed road boundaries.
+        track.line(flat, (.3,.4,.55,.65),15.)
         if observed:
             stamp,states=observed;s=self.settings
             self.prediction_errors.issue(stamp,states)
@@ -296,6 +314,10 @@ class LiveObserver(Node):
                       for r in self.error_rows)+
             '\n\nErrors in metres. Statistics restart after estimator/clock reset.\n'
             f'Matches discarded due to missing observations: {self.prediction_errors.dropped}')
+        if self.source=='replay':
+            payload['prediction_text']=payload['prediction_text'].replace(
+                'later PX4 observations','later recorded observations').replace(
+                'estimator/clock reset','seek / replay restart')
         self.track_pub.publish(track.message());self.envelope_pub.publish(comparison.message())
         self.state_pub.publish(String(data=json.dumps(payload,allow_nan=False)))
 
@@ -326,6 +348,7 @@ class LiveObserver(Node):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--settings',type=Path,default=ROOT/'simulation/replay/risk_view.json')
+    parser.add_argument('--race',type=Path,help='Observe this recorded race instead of live PX4')
     args=parser.parse_args()
     # Stop Python callbacks before invalidating their ROS publishers.
     rclpy.init(args=[],signal_handler_options=SignalHandlerOptions.NO)
@@ -333,7 +356,11 @@ def main():
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)
     signal.signal(signal.SIGINT,stop)
-    node=LiveObserver(json.loads(args.settings.read_text()),args.settings)
+    if args.race:
+        from dashboard_replay_observer import ReplayObserver
+        node=ReplayObserver(json.loads(args.settings.read_text()),args.settings,args.race)
+    else:
+        node=LiveObserver(json.loads(args.settings.read_text()),args.settings)
     try:
         rclpy.spin(node)
     except (KeyboardInterrupt,ExternalShutdownException):

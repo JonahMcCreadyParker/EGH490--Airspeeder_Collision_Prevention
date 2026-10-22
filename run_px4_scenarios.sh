@@ -30,6 +30,9 @@ setup_gazebo() {
         }
         export GZ_SIM_SERVER_CONFIG_PATH="$dashboard_config"
     fi
+    if [[ -n "${BEND_REPLAY_CONFIG:-}" ]]; then
+        export GZ_SIM_SERVER_CONFIG_PATH="$BEND_REPLAY_CONFIG"
+    fi
     export GZ_SIM_RESOURCE_PATH="$WORKSPACE/simulation/models:${GZ_SIM_RESOURCE_PATH:-}"
     export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
 }
@@ -65,6 +68,17 @@ worker() {
             WORLD="$WORKSPACE/simulation/worlds/bend_px4_race.sdf"
             GUI_CONFIG="$WORKSPACE/simulation/gui/bend_px4_race.config"
             worker gazebo
+            ;;
+
+        gazebo-replay)
+            WORLD="${BEND_REPLAY_WORLD:?Missing prepared replay world}"
+            worker gazebo
+            ;;
+
+        replay-clock)
+            setup_ros
+            exec /opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge \
+                --ros-args -p config_file:="$WORKSPACE/simulation/dashboard/replay_bridge.yaml"
             ;;
 
         gazebo)

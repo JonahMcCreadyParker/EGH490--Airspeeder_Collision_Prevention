@@ -32,6 +32,9 @@
 #include <sensor_msgs/msg/image.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <rviz_common/visualization_frame.hpp>
+#include <rviz_common/visualization_manager.hpp>
+#include <rviz_common/view_manager.hpp>
+#include <rviz_common/view_controller.hpp>
 #include <rviz_common/logging.hpp>
 #include <rviz_common/ros_integration/ros_node_abstraction.hpp>
 #include <rviz_rendering/render_window.hpp>
@@ -76,6 +79,8 @@ static QGroupBox *card(QString title,QWidget *content) {
 
 class Dashboard : public QMainWindow {
   rclcpp::Node::SharedPtr node;
+  rclcpp::Context::SharedPtr imageContext;
+  rclcpp::Node::SharedPtr imageNode;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr telemetry;
   std::array<rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr,3> images;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr controls;
@@ -88,8 +93,13 @@ class Dashboard : public QMainWindow {
   QLabel *controlStatus;
   QCheckBox *showLayers;
   QLabel *lifecycleText;
+  QWidget *replayControls;
+  QPushButton *replayPause;
+  QSlider *replaySeek;
+  QLabel *replayTime;
   bool shutdownRequested=false;
   QString previousLifecycle;
+  QJsonArray trackBounds;
   std::array<QLabel*,4> numbers;
   std::array<QLabel*,2> vehicleText;
   std::array<QLabel*,2> envelopeText;
@@ -104,6 +114,17 @@ class Dashboard : public QMainWindow {
 public:
   Dashboard(QApplication *app,QString trackConfig,QString envelopeConfig) {
     node=std::make_shared<rclcpp::Node>("airspeeder_dashboard_ui");
+    trackBounds=QJsonDocument::fromJson(qgetenv("AIRSPEEDER_TRACK_BOUNDS")).array();
+    // Bulk image data and camera-bridge discovery use a separate DDS domain.
+    // Keep them out of the PX4 telemetry / simulation-clock participants.
+    rclcpp::InitOptions imageOptions;
+    bool domainSet=false;auto videoDomain=qEnvironmentVariableIntValue("AIRSPEEDER_VIDEO_DOMAIN",&domainSet);
+    imageOptions.set_domain_id(domainSet?videoDomain:42);
+    imageOptions.auto_initialize_logging(false);
+    imageContext=std::make_shared<rclcpp::Context>();
+    imageContext->init(0,nullptr,imageOptions);
+    imageNode=std::make_shared<rclcpp::Node>("airspeeder_dashboard_video",
+      rclcpp::NodeOptions().context(imageContext));
     controls=node->create_publisher<std_msgs::msg::String>("/airspeeder/dashboard/control",10);
     setWindowTitle("Airspeeder • Race Observatory");resize(1560,1000);
     setStyleSheet(
@@ -129,11 +150,39 @@ public:
     header->addWidget(health);header->addSpacing(20);
     header->addWidget(new QLabel("Predictor"));
     model=new QComboBox;model->addItems({"CV","CA"});header->addWidget(model);
+    auto fitLap=new QPushButton("Fit lap");
+    fitLap->setToolTip("Fit the entire lap to the top-down pane, keeping north up");
+    header->addWidget(fitLap);
+    connect(fitLap,&QPushButton::clicked,this,[this]{fitTrack();});
     layout->addLayout(header);
-    auto subtitle=new QLabel("Live race monitoring  •  Positions → prediction → pair risk → layered envelopes");
+    bool replayMode=qEnvironmentVariable("AIRSPEEDER_DASHBOARD_MODE")=="replay";
+    auto subtitle=new QLabel(replayMode?
+      "RECORDED RACE  •  Fresh OGRE images  •  Recorded XYZ / reconstructed yaw  •  No PX4 or aircraft physics":
+      "Live race monitoring  •  Positions → prediction → pair risk → layered envelopes");
     subtitle->setStyleSheet("color:#8ba1bb;font-size:11px;");layout->addWidget(subtitle);
     lifecycleText=new QLabel("Preparing application services…");
     lifecycleText->setStyleSheet("color:#8ba1bb;font-size:11px;");layout->addWidget(lifecycleText);
+    replayControls=new QWidget;auto replayRow=new QHBoxLayout(replayControls);
+    replayRow->setContentsMargins(0,0,0,0);
+    replayPause=new QPushButton("Pause");auto restart=new QPushButton("Restart");
+    replaySeek=new QSlider(Qt::Horizontal);replaySeek->setRange(0,1000);
+    replayTime=new QLabel("Waiting for recorded timeline");
+    replayRow->addWidget(replayPause);replayRow->addWidget(restart);
+    replayRow->addWidget(replaySeek,1);replayRow->addWidget(replayTime);
+    replayControls->setVisible(replayMode);layout->addWidget(replayControls);
+    auto replaySend=[this](QJsonObject value) {
+      std_msgs::msg::String msg;
+      msg.data=QJsonDocument(value).toJson(QJsonDocument::Compact).toStdString();controls->publish(msg);
+    };
+    connect(replayPause,&QPushButton::clicked,this,[this,replaySend] {
+      replaySend(QJsonObject{{"replay_paused",!latest["replay"].toObject()["paused"].toBool()}});
+    });
+    connect(restart,&QPushButton::clicked,this,[replaySend] {replaySend(QJsonObject{{"replay_restart",true}});});
+    connect(replaySeek,&QSlider::sliderReleased,this,[this,replaySend] {
+      auto r=latest["replay"].toObject();
+      double t=r["start_s"].toDouble()+replaySeek->value()/1000.*(r["end_s"].toDouble()-r["start_s"].toDouble());
+      replaySend(QJsonObject{{"replay_seek_s",t}});
+    });
     auto cards=new QHBoxLayout;
     QStringList titles={"3D separation","CV closest approach · 2 s","Heading-envelope entry","Telemetry"};
     for(int i=0;i<4;++i) {
@@ -203,8 +252,8 @@ public:
       });
     const std::array<std::string,3> sources{"vehicle_1","vehicle_2","external"};
     for(int i=0;i<3;++i) {
-      images[i]=node->create_subscription<sensor_msgs::msg::Image>(
-        "/airspeeder/camera/"+sources[i]+"/image",rclcpp::SensorDataQoS(),
+      images[i]=imageNode->create_subscription<sensor_msgs::msg::Image>(
+        "/airspeeder/camera/"+sources[i]+"/image",rclcpp::SensorDataQoS().keep_last(1),
         [this,i](sensor_msgs::msg::Image::ConstSharedPtr msg) {
           if(i!=selectedCamera)return;
           auto format=QImage::Format_Invalid;
@@ -220,7 +269,8 @@ public:
             imagePeriodMs[i]=imagePeriodMs[i]>.1?.8*imagePeriodMs[i]+.2*period:period;
           }
           cameraArrival[i]=arrival;
-          cameraHealth->setText(QString("%1 × %2  ·  %3 fps  ·  t %4 s").arg(msg->width).arg(msg->height)
+          auto timeLabel=qEnvironmentVariable("AIRSPEEDER_DASHBOARD_MODE")=="replay"?"render t":"t";
+          cameraHealth->setText(QString("%1 × %2  ·  %3 fps  ·  "+QString(timeLabel)+" %4 s").arg(msg->width).arg(msg->height)
             .arg(imagePeriodMs[i]>.1?1000/imagePeriodMs[i]:0.,0,'f',1)
             .arg(msg->header.stamp.sec+msg->header.stamp.nanosec/1e9,0,'f',2));
         });
@@ -257,6 +307,7 @@ public:
     connect(timer,&QTimer::timeout,this,[this] {
       if(closing) {QApplication::quit();return;}
       rclcpp::spin_some(node);
+      rclcpp::spin_some(imageNode);
       auto now=QDateTime::currentMSecsSinceEpoch();
       if(!stateArrival||now-stateArrival>1500) {
         health->setText("●  MONITOR OFFLINE");numbers[3]->setText("No feed");
@@ -267,7 +318,28 @@ public:
         cameraHealth->setText("NO FRESH IMAGE");
         video->clearFrame("No fresh camera image\nEnable dashboard cameras in the race launcher");
       }
-    });timer->start(30);
+    });timer->start(15);
+    QTimer::singleShot(750,this,[this]{fitTrack();});
+  }
+
+  void fitTrack() {
+    if(trackBounds.size()!=4||rvizFrames.empty())return;
+    auto frame=rvizFrames.front();auto window=frame->getRenderWindow();
+    double left=trackBounds[0].toDouble(),bottom=trackBounds[1].toDouble();
+    double right=trackBounds[2].toDouble(),top=trackBounds[3].toDouble();
+    if(right<=left||top<=bottom||window->width()<40||window->height()<40)return;
+    // A 20 m world margin on each side covers the 15 m band and enlarged
+    // vehicle glyphs; a small pixel border keeps the full lap off the edge.
+    double scale=std::min((window->width()-8.)/(right-left+40.),
+                          (window->height()-8.)/(top-bottom+40.));
+    auto view=frame->getManager()->getViewManager()->getCurrent();
+    if(!view)return;
+    view->subProp("X")->setValue((left+right)/2.);
+    view->subProp("Y")->setValue((bottom+top)/2.);
+    view->subProp("Angle")->setValue(0.);
+    view->subProp("Scale")->setValue(scale);
+    RCLCPP_INFO(node->get_logger(),"Full-lap framing: %dx%d px, scale %.4f px/m",
+                window->width(),window->height(),scale);
   }
 
   QWidget *makeRviz(QApplication *app,QString config,std::string name) {
@@ -300,7 +372,15 @@ public:
       }
     }
     auto status=latest["status"].toString("WAITING");
-    controlStatus->setText(shutdownRequested?"Landing before shutdown — this window will close automatically."
+    bool replayMode=latest["source"].toString()=="replay";
+    if(replayMode&&latest["replay"].isObject()) {
+      auto r=latest["replay"].toObject();double start=r["start_s"].toDouble(),end=r["end_s"].toDouble(),t=r["time_s"].toDouble();
+      replayPause->setText(r["paused"].toBool()?"Play":"Pause");
+      if(!replaySeek->isSliderDown()&&end>start)replaySeek->setValue(qRound(1000*(t-start)/(end-start)));
+      replayTime->setText(QString("Recorded t %1 s  ·  %2 / %3 s").arg(t,0,'f',2).arg(t-start,0,'f',1).arg(end-start,0,'f',1));
+    }
+    controlStatus->setText(shutdownRequested?(replayMode?"Stopping replay — this window will close automatically.":
+                                                            "Landing before shutdown — this window will close automatically.")
                                             :latest["control_status"].toString());
     auto lifecycle=latest["lifecycle"].toObject()["message"].toString();
     lifecycleText->setText(lifecycle);
@@ -309,7 +389,7 @@ public:
       previousLifecycle=lifecycle;
     }
     health->setText("●  "+status);
-    health->setStyleSheet(status=="LIVE"?"color:#5ed5af;":"color:#a3b2c6;");
+    health->setStyleSheet(status=="LIVE"||status=="REPLAY"?"color:#5ed5af;":"color:#a3b2c6;");
     bool available=latest["risk"].isObject();
     numbers[3]->setText(status);
     if(status!=previousHealth) {events->appendPlainText(
@@ -353,7 +433,8 @@ public:
       if(!shutdownRequested) {
         shutdownRequested=true;
         std_msgs::msg::String msg;msg.data="{\"action\":\"shutdown\"}";controls->publish(msg);
-        lifecycleText->setText("Landing vehicles and shutting down background services…");
+        lifecycleText->setText(qEnvironmentVariable("AIRSPEEDER_DASHBOARD_MODE")=="replay"?
+          "Stopping recorded replay and renderer…":"Landing vehicles and shutting down background services…");
       }
       event->ignore();return;
     }
