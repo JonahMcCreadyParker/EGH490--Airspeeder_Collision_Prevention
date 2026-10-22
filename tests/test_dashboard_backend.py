@@ -88,6 +88,18 @@ class ObserverTests(unittest.TestCase):
         self.assertIsNone(self.node.vehicles[0])
         self.assertEqual(len(self.node.history[0]),0)
 
+    def test_envelope_selector_is_validated_without_changing_observations(self):
+        self.feed()
+        before=self.node.observation()[1]
+        self.node.control(String(data=json.dumps(dict(envelope_model='symmetric'))))
+        self.assertEqual(self.node.settings['envelope_model'],'symmetric')
+        self.node.control(String(data=json.dumps(dict(envelope_model='directional'))))
+        self.assertEqual(self.node.settings['envelope_model'],'directional')
+        self.node.control(String(data=json.dumps(dict(envelope_model='invalid',model='CA'))))
+        self.assertEqual(self.node.settings['envelope_model'],'directional')
+        self.assertEqual(self.node.model,'CV')
+        self.assertEqual(self.node.observation()[1],before)
+
     def test_camera_selection_is_independent_of_predictor_settings(self):
         before=list(self.node.settings['layer_fractions'])
         self.node.control(String(data='{"camera_index":2}'))

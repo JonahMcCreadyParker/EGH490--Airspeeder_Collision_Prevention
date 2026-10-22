@@ -24,6 +24,7 @@ from bend_lap_geometry import WorldFrame, LocalFrame, load_lap
 from race_replay_view import Markers, COLORS, ROOT, number
 from risk_baseline import MODELS, CT_SPEED_FLOOR_MPS, coordinated_turn_rate, state_from_history, predict, pair_risk, heading_envelope, validate_layers
 from live_prediction_errors import LivePredictionErrors
+from directional_envelope import ENVELOPE_MODELS, LateralSmoother, selected_envelope
 
 
 def topic(name, cls):
@@ -38,6 +39,8 @@ class LiveObserver(Node):
         self.settings_path=settings_path
         self.control_status='Layer adjustments apply live; Save defaults persists them.'
         settings['layer_fractions'] = list(validate_layers(settings.get('layer_fractions',[.25,.5,1.])))
+        dummy=(np.zeros(3),np.zeros(3),np.zeros(3))
+        selected_envelope([dummy,dummy],[0.,2.],'CV',settings)
         self.model = 'CV'
         self.world = WorldFrame.from_sdf(ROOT/'simulation/worlds/bend_px4_race.sdf')
         self.history = [deque(maxlen=160),deque(maxlen=160)]
@@ -54,6 +57,7 @@ class LiveObserver(Node):
         self.replay_state=None
         self.offsets = np.linspace(0,2,41)
         self.prediction_errors=LivePredictionErrors(settings['max_gap_s'])
+        self.lateral_smoother=LateralSmoother()
         self.last_error_report=0.
         self.error_rows=[]
         marker_qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -86,6 +90,7 @@ class LiveObserver(Node):
         self.timer = self.create_timer(.1,self.update)
 
     def reset_scoring(self):
+        self.lateral_smoother=LateralSmoother()
         self.prediction_errors=LivePredictionErrors(self.settings['max_gap_s'])
         self.error_rows=[]
         self.last_error_report=0.
@@ -140,12 +145,17 @@ class LiveObserver(Node):
             model=values.get('model',self.model)
             if model not in MODELS:
                 raise ValueError('Unknown predictor')
+            envelope_model=values.get('envelope_model',self.settings.get('envelope_model','symmetric'))
+            if envelope_model not in ENVELOPE_MODELS:raise ValueError('Unknown envelope model')
             old=self.settings['layer_fractions']
             fractions=validate_layers((float(values.get('inner_percent',100*old[0]))/100,
                                         float(values.get('middle_percent',100*old[1]))/100,1.))
             if 'show_layers' in values:
                 if not isinstance(values['show_layers'],bool):raise ValueError('Expected visibility boolean')
+            if envelope_model!=self.settings.get('envelope_model','symmetric'):
+                self.lateral_smoother.reset()
             self.model=model
+            self.settings['envelope_model']=envelope_model
             self.settings['layer_fractions']=list(fractions)
             if 'show_layers' in values:
                 self.settings['show_layers']=values['show_layers']
@@ -254,14 +264,13 @@ class LiveObserver(Node):
             self.prediction_errors.issue(stamp,states)
             risk=pair_risk(states,self.offsets,self.model,s['pair_clearance_m'],
                            s['response_s'],s['uncertainty_growth_mps'])
-            envelope=heading_envelope(states,self.offsets,self.model,s['pair_axes_m'],
-                                      s['response_s'],s['uncertainty_growth_mps'],
-                                      s['heading_speed_floor_mps'],s['layer_fractions'])
+            envelope=selected_envelope(states,self.offsets,self.model,s,self.lateral_smoother,stamp)
             payload.update(risk=risk,envelope=envelope,
                            observation_time_s=stamp,separation_m=float(np.linalg.norm(states[1][0]-states[0][0])))
             payload['ct_turn_rates_rad_s']=[coordinated_turn_rate(state) for state in states]
             payload['ct_speed_floor_mps']=CT_SPEED_FLOOR_MPS
             lines=[f'{self.model} · sample {stamp:.3f} s',
+                   f'Envelope: {envelope["model"]} (experimental pair boundary)',
                    f'Closing speed: {risk["closing_speed_mps"]:.2f} m/s',
                    f'CV future CPA: {risk["cv_cpa"]["dcpa"]:.2f} m @ {risk["cv_cpa"]["tcpa"]:.2f} s',
                    f'Fixed min clearance: {risk["fixed"]["minimum_clearance_m"]:.2f} m',
@@ -275,31 +284,46 @@ class LiveObserver(Node):
                     fallback=np.linalg.norm(state[1][:2]) < CT_SPEED_FLOOR_MPS
                     lines.append(f'Vehicle {i+1} turn: {math.degrees(coordinated_turn_rate(state)):.2f} deg/s'
                                  + (' (low-speed CV fallback)' if fallback else ''))
+            if envelope['model']=='directional':
+                lines.append(f'Own-motion allowances: forward {s.get("forward_time_s",.5)} s / rear {s.get("rear_time_s",.1)} s')
+                lines.extend([f'Lateral look-ahead: {envelope["lateral_lookahead_s"]} s',
+                    f'Left/right uncertainty allowance: {envelope["lateral_uncertainty_m"]} m (uncalibrated)',
+                    f'Lateral release: {envelope["lateral_release_s"]} s; expansion immediate',
+                    f'Raw boundary entry: {number(envelope["raw_first_entry_s"])}'])
             for i,vehicle in enumerate(envelope['per_vehicle']):
                 xyz=states[i][0].copy();xyz[2]=.2
                 heading=vehicle['heading_rad'];axes=np.array(vehicle['issue_semi_axes_m'])
                 trail=np.array(self.trails[i]);trail[:,2]=0.
                 track.line(trail[::max(1,len(trail)//1500)],COLORS[i],1.3)
-                track.add(Marker.ARROW,xyz,COLORS[i],(18,6,6),heading)
+                track.add(Marker.ARROW,xyz,COLORS[i],(3,1,1),heading)
                 path=predict(states[i],self.offsets,self.model);path[:,2]=.5
                 track.line(path,(1.,1.,1.,1.),1.4)
-                if s.get('show_layers',True):
-                    track.layers((*xyz[:2],0.),axes,heading,s['layer_fractions'],.3)
                 boundary_color=(1.,.2,.3,1.) if vehicle['first_entry_s'] is not None else COLORS[i]
-                track.ellipse((*xyz[:2],0.),axes,heading,boundary_color,.5)
+                track.envelope((*xyz[:2],0.),vehicle,heading,s['layer_fractions'],
+                               s.get('show_layers',True),boundary_color,.3)
                 centre=((-14. if i==0 else 14.),0.,0.)
-                if s.get('show_layers',True):
-                    comparison.layers(centre,axes,math.pi/2,s['layer_fractions'],.05)
-                comparison.ellipse(centre,axes,math.pi/2,boundary_color,.055)
+                comparison.envelope(centre,vehicle,math.pi/2,s['layer_fractions'],
+                                    s.get('show_layers',True),boundary_color,.055)
                 comparison.vehicle(centre,math.pi/2,COLORS[i])
                 comparison.text(f'VEHICLE {i+1}',(centre[0],10.),.8,COLORS[i])
+                size_text=f'L/W/Z: {axes[0]:.2f} / {axes[1]:.2f} / {axes[2]:.2f} m'
+                if vehicle.get('shape')=='directional':
+                    e=vehicle['issue_extents_m']
+                    size_text=f'Front/rear: {e[0]:.2f}/{e[1]:.2f} m | Left/right: {e[2]:.2f}/{e[3]:.2f} m'
                 comparison.text(
-                    f'L/W/Z: {axes[0]:.2f} / {axes[1]:.2f} / {axes[2]:.2f} m\n'
+                    size_text+'\n'+
                     f'Entry: {number(vehicle["first_entry_s"])} | region {vehicle["current_layer"] or "outside"}',
                     (centre[0],-10.),.6)
                 lines.extend([f'\nVEHICLE {i+1}',
-                              'Issue semi-axes L/W/Z: '+' / '.join(f'{x:.2f}' for x in vehicle['issue_semi_axes_m'])+' m',
+                              ('Max directional extents L/W/Z: ' if vehicle.get('shape')=='directional' else 'Issue semi-axes L/W/Z: ')+
+                              ' / '.join(f'{x:.2f}' for x in vehicle['issue_semi_axes_m'])+' m',
                               f'Normalized clearance: {vehicle["minimum_normalized_clearance"]:.3f}'])
+                if vehicle.get('shape')=='directional':
+                    e=vehicle['issue_extents_m']
+                    lines.extend([f'Front / rear: {e[0]:.2f} / {e[1]:.2f} m',
+                                  f'Left / right: {e[2]:.2f} / {e[3]:.2f} m',
+                                  f'Retained left/right margin: {vehicle["lateral_retained_margin_m"]} m',
+                                  'Motion frame from telemetry; roll/pitch/body yaw are not used.'])
                 for layer in vehicle['layers']:
                     lines.append(
                         f'L{layer["layer"]} {100*layer["inner_fraction"]:.0f}–{100*layer["outer_fraction"]:.0f}%: '
@@ -307,6 +331,7 @@ class LiveObserver(Node):
                         f'region occupancy {layer["region_duration_s"]:.2f} s')
             payload['risk_text']='\n'.join(lines)
         else:
+            self.lateral_smoother.reset()
             comparison.text(reason,(0,0),.8)
         if now-self.last_error_report >= 1.:
             self.error_rows=self.prediction_errors.report()

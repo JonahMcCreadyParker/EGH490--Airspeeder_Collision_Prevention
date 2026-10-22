@@ -87,7 +87,7 @@ class Dashboard : public QMainWindow {
   std::vector<std::shared_ptr<rviz_common::ros_integration::RosNodeAbstraction>> rvizNodes;
   std::vector<rviz_common::VisualizationFrame*> rvizFrames;
   Video *video;
-  QComboBox *camera,*model;
+  QComboBox *camera,*model,*envelopeModel;
   QSlider *inner,*middle;
   QLabel *regionLabel,*health,*cameraHealth;
   QLabel *controlStatus;
@@ -150,6 +150,9 @@ public:
     header->addWidget(health);header->addSpacing(20);
     header->addWidget(new QLabel("Predictor"));
     model=new QComboBox;model->addItems({"CV","CA","CT"});header->addWidget(model);
+    header->addWidget(new QLabel("Envelope"));
+    envelopeModel=new QComboBox;envelopeModel->addItems({"Directional motion","Symmetric baseline"});
+    header->addWidget(envelopeModel);
     auto fitLap=new QPushButton("Fit lap");
     fitLap->setToolTip("Fit the entire lap to the top-down pane, keeping north up");
     header->addWidget(fitLap);
@@ -184,7 +187,7 @@ public:
       replaySend(QJsonObject{{"replay_seek_s",t}});
     });
     auto cards=new QHBoxLayout;
-    QStringList titles={"3D separation","CV closest approach · 2 s","Heading-envelope entry","Telemetry"};
+    QStringList titles={"3D separation","CV closest approach · 2 s","Envelope entry","Telemetry"};
     for(int i=0;i<4;++i) {
       numbers[i]=new QLabel("—");numbers[i]->setStyleSheet(
         "font-size:24px;font-weight:600;color:"+QString(i==0?"#6ed9f3":"#e6edf7")+";");
@@ -285,6 +288,7 @@ public:
       regionLabel->setText(QString("0–%1%  /  %1–%2%  /  %2–100% · radial boundaries")
                           .arg(inner->value()).arg(middle->value()));
       QJsonObject object{{"model",model->currentText()},{"inner_percent",inner->value()},
+                         {"envelope_model",envelopeModel->currentIndex()==0?"directional":"symmetric"},
                          {"middle_percent",middle->value()},{"camera_index",selectedCamera},
                          {"show_layers",showLayers->isChecked()}};
       std_msgs::msg::String msg;msg.data=QJsonDocument(object).toJson(QJsonDocument::Compact).toStdString();
@@ -293,6 +297,7 @@ public:
     connect(inner,&QSlider::valueChanged,this,[send](int){send();});
     connect(middle,&QSlider::valueChanged,this,[send](int){send();});
     connect(model,&QComboBox::currentTextChanged,this,[send](QString){send();});
+    connect(envelopeModel,qOverload<int>(&QComboBox::currentIndexChanged),this,[send](int){send();});
     connect(camera,qOverload<int>(&QComboBox::currentIndexChanged),this,[send](int){send();});
     connect(showLayers,&QCheckBox::toggled,this,[send](bool){send();});
     connect(resetLayers,&QPushButton::clicked,this,[this,send] {
@@ -356,6 +361,9 @@ public:
   }
   void updateTelemetry() {
     if(!initializedControls&&latest["settings"].isObject()) {
+      envelopeModel->blockSignals(true);
+      envelopeModel->setCurrentIndex(latest["settings"].toObject()["envelope_model"].toString()=="directional"?0:1);
+      envelopeModel->blockSignals(false);
       auto fractions=latest["settings"].toObject()["layer_fractions"].toArray();
       if(fractions.size()==3) {
         int a=qRound(fractions[0].toDouble()*100),b=qRound(fractions[1].toDouble()*100);
@@ -419,8 +427,13 @@ public:
     auto perVehicle=heading["per_vehicle"].toArray();
     for(int i=0;i<perVehicle.size()&&i<2;++i) {
       auto v=perVehicle[i].toObject();
-      envelopeText[i]->setText(QString("V%1 · L / W / Z  %2 m\nRegion %3  ·  entry %4")
-        .arg(i+1).arg(vectorText(v["issue_semi_axes_m"]))
+      QString dimensions="L/W/Z "+vectorText(v["issue_semi_axes_m"])+" m";
+      auto extents=v["issue_extents_m"].toArray();
+      if(extents.size()==6)dimensions=QString("F/R %1/%2 · Left/right %3/%4 m")
+        .arg(extents[0].toDouble(),0,'f',2).arg(extents[1].toDouble(),0,'f',2)
+        .arg(extents[2].toDouble(),0,'f',2).arg(extents[3].toDouble(),0,'f',2);
+      envelopeText[i]->setText(QString("V%1 · %2\nRegion %3  ·  entry %4")
+        .arg(i+1).arg(dimensions)
         .arg(v["current_layer"].isDouble()?QString::number(v["current_layer"].toInt()):"outside")
         .arg(v["first_entry_s"].isDouble()?val(v,"first_entry_s"," s"):"none in 2 s"));
     }
@@ -471,7 +484,9 @@ int main(int argc,char **argv) {
   {
     Dashboard window(&app,argv[1],argv[2]);window.show();
     if(qEnvironmentVariableIsSet("AIRSPEEDER_GUI_SCREENSHOT")) {
-      QTimer::singleShot(5000,[&] {
+      bool delayValid=false;
+      int delay=qEnvironmentVariableIntValue("AIRSPEEDER_GUI_SCREENSHOT_DELAY_MS",&delayValid);
+      QTimer::singleShot(delayValid?qBound(0,delay,60000):5000,[&] {
         window.savePreview(qEnvironmentVariable("AIRSPEEDER_GUI_SCREENSHOT"));
       });
     }

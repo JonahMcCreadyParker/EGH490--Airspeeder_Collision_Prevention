@@ -11,7 +11,7 @@ try:
     import rclpy
     from rclpy.qos import QoSProfile, DurabilityPolicy
     from visualization_msgs.msg import Marker, MarkerArray
-    from race_replay_view import Replay, ReplayNode, rviz_config, make_layer_controls
+    from race_replay_view import Replay, ReplayNode, Markers, rviz_config, make_layer_controls
 except ImportError:
     raise unittest.SkipTest('Source ROS Jazzy to run RViz replay tests.')
 
@@ -41,6 +41,22 @@ class ReplayViewTests(unittest.TestCase):
         self.replay = Replay(paths,dict(pair_clearance_m=4.,pair_axes_m=[4.,4.,4.],
             response_s=0.5,uncertainty_growth_mps=0.,heading_speed_floor_mps=0.5,
             history_s=0.5,max_gap_s=0.15))
+
+    def test_directional_marker_uses_risk_extents_and_nested_layer_boundaries(self):
+        from builtin_interfaces.msg import Time
+        markers=Markers('test',Time())
+        shape=dict(shape='directional',issue_extents_m=[14.,6.,5.,4.,4.,4.])
+        markers.envelope((0.,0.,0.),shape,0.,[.25,.5,1.],True,(1.,1.,1.,1.),.05)
+        outer=markers.items[-1]
+        self.assertAlmostEqual(max(p.x for p in outer.points),14.)
+        self.assertAlmostEqual(min(p.x for p in outer.points),-6.)
+        self.assertAlmostEqual(max(p.y for p in outer.points),5.)
+        self.assertAlmostEqual(min(p.y for p in outer.points),-4.)
+        boundaries=[m for m in markers.items if m.ns.endswith('_boundary')]
+        self.assertEqual(len(boundaries),3)
+        for marker,fraction in zip(boundaries,(.25,.5,1.)):
+            self.assertAlmostEqual(max(p.x for p in marker.points),14*fraction)
+        self.assertEqual(len([m for m in markers.items if m.type==Marker.TRIANGLE_LIST]),3)
 
     def test_future_observations_do_not_change_snapshot_predictor(self):
         before = self.replay.snapshot(1.,'CA')

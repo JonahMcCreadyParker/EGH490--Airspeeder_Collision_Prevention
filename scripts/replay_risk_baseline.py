@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 import numpy as np
 from risk_baseline import MODELS, CT_SPEED_FLOOR_MPS, state_from_history, predict, observed_at, pair_risk, heading_envelope
+from directional_envelope import LateralSmoother, directional_envelope
 
 
 def load(path):
@@ -29,6 +30,7 @@ def run(args):
     errors = {(model,n,h): [] for model in MODELS for n in (1,2) for h in horizons}
     samples, timings = [], []
     predictor_timings = {model: [] for model in MODELS}
+    lateral_smoothers={model:LateralSmoother() for model in MODELS}
     skipped = 0
     start = max(t[0] for t,p in streams)+args.history_s
     stop = min(t[-1] for t,p in streams)-2.
@@ -55,6 +57,13 @@ def run(args):
                  args.pair_lateral_clearance_m or args.pair_clearance_m,
                  args.pair_vertical_clearance_m or args.pair_clearance_m),
                 args.response_s,args.uncertainty_growth_mps,args.heading_speed_floor_mps)
+            risk['directional'] = directional_envelope(states,offsets,model,
+                (args.pair_clearance_m,args.pair_lateral_clearance_m or args.pair_clearance_m,
+                 args.pair_vertical_clearance_m or args.pair_clearance_m),
+                args.forward_time_s,args.rear_time_s,args.uncertainty_growth_mps,args.heading_speed_floor_mps,
+                lateral_s=args.lateral_time_s,lateral_uncertainty_m=args.lateral_uncertainty_m,
+                lateral_release_s=args.lateral_release_s,smoother=lateral_smoothers[model],
+                issue_time_s=float(now),smoothing_max_gap_s=args.lateral_smoothing_max_gap_s)
             timings.append((time.perf_counter()-before)*1000)
             samples.append(dict(time_s=float(now),model=model,**risk))
     if not samples:
@@ -76,23 +85,40 @@ def run(args):
         configuration={k:v for k,v in vars(args).items() if k not in ('positions','output')},
         horizons_s=horizons.tolist(),prediction_path_step_s=0.05,
         source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
-                       for p in (Path(__file__),Path(__file__).with_name('risk_baseline.py'))},
+                       for p in (Path(__file__),Path(__file__).with_name('risk_baseline.py'),
+                                 Path(__file__).with_name('directional_envelope.py'))},
         models=list(MODELS),ct_speed_floor_mps=CT_SPEED_FLOOR_MPS,
         predictor_pair_runtime_ms={model:dict(mean=float(np.mean(values)),
             p95=float(np.percentile(values,95)),maximum=float(max(values)))
             for model,values in predictor_timings.items()},
         accepted_windows=len(samples)//len(MODELS),skipped_windows=skipped,prediction_errors=statistics,
+        lateral_smoothing_effect={model:dict(
+            earlier_or_additional_entries=int(sum(
+                row['directional']['first_entry_s'] is not None and
+                (row['directional']['raw_first_entry_s'] is None or
+                 row['directional']['first_entry_s']<row['directional']['raw_first_entry_s']-1e-8)
+                for row in samples if row['model']==model)),
+            delayed_or_lost_entries=int(sum(
+                row['directional']['raw_first_entry_s'] is not None and
+                (row['directional']['first_entry_s'] is None or
+                 row['directional']['first_entry_s']>row['directional']['raw_first_entry_s']+1e-8)
+                for row in samples if row['model']==model)),
+            maximum_retained_lateral_margin_m=max(
+                max(vehicle['lateral_retained_margin_m'])
+                for row in samples if row['model']==model for vehicle in row['directional']['per_vehicle']))
+            for model in MODELS},
         risk_runtime_ms=dict(mean=float(np.mean(timings)),p95=float(np.percentile(timings,95)),
                              maximum=float(max(timings))),
         predicted_breach_windows={model:{envelope:sum(
             row[envelope]['first_entry_s'] is not None for row in samples if row['model']==model)
-            for envelope in ('fixed','dynamic','heading_aware')} for model in MODELS},
+            for envelope in ('fixed','dynamic','heading_aware','directional')} for model in MODELS},
         limitations=[
             'Recorded PX4 position estimates are the observed reference, not independent physical ground truth.',
             'Causal quadratic position fit supplies shared velocity and acceleration inputs; no future samples or route targets.',
             'Envelope parameters are uncalibrated experimental settings; no collision probability or pilot-response claim.',
             'No uncertainty calibration, collision-volume labels, warning thresholds or flight-control coupling.',
             'CA/CT envelope checks use piecewise-linear 0.05 s segments.',
+            'Directional envelopes are asymmetric pair-displacement ellipsoid approximations, not swept aircraft volumes; course/shape evolve along causal forecasts and use no roll/pitch measurements.',
             'CT uses constant horizontal turn rate and speed with vertical CV; below 0.5 m/s horizontal speed it falls back to CV. This estimator threshold is experimental, not calibrated.',
             'Heading envelopes use measured motion direction, frozen at issue; below the speed floor use an isotropic fallback.',
             'Heading clearance is dimensionless scaled distance minus one, not Euclidean metres.',
@@ -118,14 +144,22 @@ def main():
                         help='Combined vertical pair semi-axis; defaults to pair clearance')
     parser.add_argument('--heading-speed-floor-mps',type=float,default=0.5,
                         help='Experimental threshold below which track heading is treated as undefined')
+    parser.add_argument('--forward-time-s',type=float,default=.5)
+    parser.add_argument('--rear-time-s',type=float,default=.1)
+    parser.add_argument('--lateral-time-s',type=float,default=1.)
+    parser.add_argument('--lateral-uncertainty-m',type=float,nargs=2,default=[0.,0.],metavar=('LEFT','RIGHT'))
+    parser.add_argument('--lateral-release-s',type=float,default=1.)
+    parser.add_argument('--lateral-smoothing-max-gap-s',type=float,default=.75)
     parser.add_argument('--history-s',type=float,default=0.5)
     parser.add_argument('--interval-s',type=float,default=0.5)
     parser.add_argument('--max-gap-s',type=float,default=0.15)
     args = parser.parse_args()
     positive = (args.pair_clearance_m,args.history_s,args.interval_s,args.max_gap_s,
-                args.heading_speed_floor_mps) + tuple(x for x in
+                args.heading_speed_floor_mps,args.lateral_smoothing_max_gap_s) + tuple(x for x in
                 (args.pair_lateral_clearance_m,args.pair_vertical_clearance_m) if x is not None)
-    nonnegative = (args.response_s,args.uncertainty_growth_mps)
+    nonnegative = (args.response_s,args.uncertainty_growth_mps,args.forward_time_s,args.rear_time_s,
+                   args.lateral_time_s,args.lateral_release_s,*args.lateral_uncertainty_m)
+    if args.rear_time_s>args.forward_time_s:parser.error('Rear allowance must not exceed forward allowance.')
     if any(not np.isfinite(x) or x <= 0 for x in positive) or any(
             not np.isfinite(x) or x < 0 for x in nonnegative):
         parser.error('Lengths/intervals must be positive; response and uncertainty must be nonnegative and finite.')

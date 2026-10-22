@@ -19,6 +19,7 @@ import yaml
 
 from replay_risk_baseline import load
 from risk_baseline import MODELS, state_from_history, observed_at, predict, pair_risk, heading_envelope, validate_layers
+from directional_envelope import LateralSmoother, selected_envelope
 
 ROOT = Path(__file__).resolve().parents[1]
 COLORS = ((0.15,0.75,1.,1.), (1.,0.5,0.15,1.))
@@ -47,6 +48,7 @@ def find_recording(folder=None):
 class Replay:
     """Pure replay state; recorded future is available only for display context."""
     def __init__(self, paths, settings):
+        self.lateral_smoother=LateralSmoother()
         self.streams = [load(p) for p in paths]
         self.settings = settings
         settings['layer_fractions'] = list(validate_layers(settings.get('layer_fractions',[0.25,0.5,1.])))
@@ -68,12 +70,11 @@ class Replay:
                   for t,p in self.streams]
         actual = [observed_at(t,p,[stamp],s['max_gap_s']) for t,p in self.streams]
         if any(state is None for state in states) or any(p is None for p in actual):
+            self.lateral_smoother.reset()
             return None
         risk = pair_risk(states,self.offsets,model,s['pair_clearance_m'],
                          s['response_s'],s['uncertainty_growth_mps'])
-        envelope = heading_envelope(states,self.offsets,model,s['pair_axes_m'],
-                                    s['response_s'],s['uncertainty_growth_mps'],
-                                    s['heading_speed_floor_mps'],s['layer_fractions'])
+        envelope = selected_envelope(states,self.offsets,model,s,self.lateral_smoother,stamp)
         return dict(states=states,actual=[p[0] for p in actual],
                     paths=[predict(state,self.offsets,model) for state in states],
                     risk=risk,envelope=envelope)
@@ -145,6 +146,33 @@ class Markers:
                 self.ellipse(rotor,(0.1396153846,0.1396153846),0.,color,0.015)
         self.add(Marker.ARROW,centre,color,(0.42,0.055,0.08),heading)
 
+    def envelope(self,centre,vehicle,heading,fractions,show_layers,color,width):
+        """Render the geometry used by the risk calculation at metre scale."""
+        if vehicle.get('shape')!='directional':
+            axes=np.array(vehicle['issue_semi_axes_m'])
+            if show_layers:self.layers(centre,axes,heading,fractions,width)
+            self.ellipse(centre,axes,heading,color,width)
+            return
+        extents=vehicle['issue_extents_m'];theta=np.linspace(0,2*math.pi,121)
+        x=np.cos(theta)*np.where(np.cos(theta)>=0,extents[0],extents[1])
+        y=np.sin(theta)*np.where(np.sin(theta)>=0,extents[2],extents[3])
+        outline=np.column_stack((x,y,theta*0+.1))
+        if show_layers:
+            inner=0.
+            for index,outer in enumerate(validate_layers(fractions)):
+                tint=LAYER_COLORS[index]
+                fill=self.add(Marker.TRIANGLE_LIST,centre,(*tint[:3],.17),(1,1,1),heading)
+                fill.ns=f'layer_{index+1}_fill'
+                def point(j,f):
+                    return Point(x=float(x[j]*f),y=float(y[j]*f),z=.03)
+                for j in range(len(theta)-1):
+                    fill.points.extend([point(j,inner),point(j,outer),point(j+1,outer),
+                                        point(j,inner),point(j+1,outer),point(j+1,inner)])
+                self.line(outline*np.array([outer,outer,1.]),tint,width,centre,heading)
+                self.items[-1].ns=f'layer_{index+1}_boundary'
+                inner=outer
+        self.line(outline,color,width,centre,heading)
+
     def message(self):
         return MarkerArray(markers=self.items)
 
@@ -173,15 +201,21 @@ class ReplayNode(Node):
         # Constant comparison centres and view scale: no automatic resizing.
         # Choose a common layout using sampled recording-wide relative speed.
         # This affects display framing only, never predictor/envelope inputs.
-        max_relative_speed = 0.
+        max_relative_speed = 0.;max_own_speed=0.;max_acceleration=0.
         for stamp in np.arange(replay.start,replay.end,0.5):
             states = [state_from_history(t,p,stamp,replay.settings['history_s'],
                        replay.settings['max_gap_s']) for t,p in replay.streams]
             if all(state is not None for state in states):
+                max_own_speed=max(max_own_speed,*[float(np.linalg.norm(state[1])) for state in states])
+                max_acceleration=max(max_acceleration,*[float(np.linalg.norm(state[2])) for state in states])
                 max_relative_speed = max(max_relative_speed,
                                          float(np.linalg.norm(states[1][1]-states[0][1])))
         s = replay.settings
         self.extent = max(s['pair_axes_m'])+max_relative_speed*s['response_s']+2*s['uncertainty_growth_mps']
+        if s.get('envelope_model')=='directional':
+            allowance=max(s.get('forward_time_s',.5),s.get('rear_time_s',.1),s.get('lateral_time_s',.5))
+            self.extent=max(s['pair_axes_m'])+max_own_speed*allowance+.5*max_acceleration*allowance**2+2*s['uncertainty_growth_mps']
+            self.extent+=max(s.get('lateral_uncertainty_m',[0.,0.]))
         self.extent = max(5.,self.extent*1.15)
         self.centres = [(-self.extent-2.,0.,0.),(self.extent+2.,0.,0.)]
 
@@ -190,7 +224,7 @@ class ReplayNode(Node):
         now = self.get_clock().now().to_msg()
         track, comparison = Markers('replay_world',now),Markers('envelope_comparison',now)
         elapsed = stamp-self.replay.start
-        title = f'{model} | recorded +{elapsed:.1f} s | sample time {stamp:.3f} s'
+        title = f'{model} / {self.replay.settings.get("envelope_model","symmetric")} | recorded +{elapsed:.1f} s | sample time {stamp:.3f} s'
         low, high = self.replay.low,self.replay.high
         for i,(times,positions) in enumerate(self.replay.streams):
             # Full recorded lap is display context, never predictor input.
@@ -232,23 +266,20 @@ class ReplayNode(Node):
         for i,vehicle in enumerate(data['envelope']['per_vehicle']):
             heading = vehicle['heading_rad']
             xyz = data['actual'][i].copy();xyz[2] = 0.2
-            track.add(Marker.ARROW,xyz,COLORS[i],(9,3,3),heading)
+            track.add(Marker.ARROW,xyz,COLORS[i],(3,1,1),heading)
             track.text(f'V{i+1}',(xyz[0],xyz[1]+12),16,COLORS[i])
             path = data['paths'][i].copy();path[:,2] = 0.5
             track.line(path,(1.,1.,1.,1.),1.6)
             axes = np.array(vehicle['issue_semi_axes_m'])
-            if s['show_layers']:
-                track.layers((*data['states'][i][0][:2],0.),axes,heading,s['layer_fractions'],0.25)
-            track.ellipse((*data['states'][i][0][:2],0.),axes,heading,COLORS[i],0.8)
+            track.envelope((*data['states'][i][0][:2],0.),vehicle,heading,s['layer_fractions'],
+                           s['show_layers'],COLORS[i],.25)
             centre = self.centres[i]
             # Common body-relative display, longitudinal +X rotated to screen up.
             comparison.vehicle(centre,math.pi/2,COLORS[i])
-            if s['show_layers']:
-                comparison.layers(centre,axes,math.pi/2,s['layer_fractions'],0.045)
             breached = vehicle['first_entry_s'] is not None
             color = (1.,0.2,0.3,1.) if breached else COLORS[i]
-            comparison.ellipse(centre,axes,math.pi/2,color,0.055)
-            if s['uncertainty_growth_mps'] > 0:
+            comparison.envelope(centre,vehicle,math.pi/2,s['layer_fractions'],s['show_layers'],color,.055)
+            if s['uncertainty_growth_mps'] > 0 and vehicle.get('shape')!='directional':
                 comparison.ellipse(centre,axes+2*s['uncertainty_growth_mps'],
                                    math.pi/2,(*color[:3],0.4),0.035)
             # Scale ruler in metres, never normalized to fit either vehicle.
@@ -389,9 +420,11 @@ def main():
     parser.add_argument('--duration',type=float,help='Exit after this many wall seconds (smoke check)')
     parser.add_argument('--start-offset',type=float,default=0.,help='Initial seconds into the shared replay interval')
     parser.add_argument('--model',choices=MODELS,default='CV')
+    parser.add_argument('--envelope-model',choices=('directional','symmetric'))
     args = parser.parse_args()
     folder,paths = find_recording(args.race)
     settings = json.loads(args.settings.read_text())
+    if args.envelope_model:settings['envelope_model']=args.envelope_model
     positive = ['history_s','max_gap_s','heading_speed_floor_mps']
     if any(not math.isfinite(settings[k]) or settings[k] <= 0 for k in positive):
         parser.error('History, gap and heading speed floor must be positive and finite.')
@@ -402,6 +435,7 @@ def main():
     if not math.isfinite(settings['pair_clearance_m']) or settings['pair_clearance_m'] <= 0:
         parser.error('Pair clearance must be positive and finite.')
     replay = Replay(paths,settings)
+    selected_envelope([dummy,dummy],[0.,2.],'CV',settings)
     if not math.isfinite(args.start_offset) or not 0 <= args.start_offset <= replay.end-replay.start:
         parser.error('Start offset must lie inside the shared replay interval.')
     if args.duration is not None and (not math.isfinite(args.duration) or args.duration <= 0):

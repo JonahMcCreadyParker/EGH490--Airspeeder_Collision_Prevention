@@ -83,6 +83,18 @@ def main():
         wait(lambda:state[0]['model']=='CT' and state[0].get('risk'))
         assert len(state[0]['ct_turn_rates_rad_s'])==2
         assert np.isfinite(state[0]['ct_turn_rates_rad_s']).all()
+        send(envelope_model='symmetric')
+        wait(lambda:state[0].get('envelope',{}).get('model')=='symmetric')
+        send(envelope_model='directional')
+        wait(lambda:state[0].get('envelope',{}).get('model')=='directional')
+        for shape in state[0]['envelope']['per_vehicle']:
+            extents=shape['issue_extents_m']
+            assert len(extents)==6 and np.isfinite(extents).all()
+            assert all(x>0 for x in extents)
+        assert state[0]['envelope']['lateral_smoothing_active']
+        assert state[0]['envelope']['lateral_lookahead_s']==state[0]['settings']['lateral_time_s']
+        for shape in state[0]['envelope']['per_vehicle']:
+            assert all(a>=b-1e-9 for a,b in zip(shape['issue_extents_m'],shape['raw_issue_extents_m']))
         send(replay_paused=False)
         wait(lambda:len(state[0].get('prediction_errors',[]))==24,seconds=15)
         assert {row['model'] for row in state[0]['prediction_errors']}=={'CV','CA','CT'}
@@ -101,7 +113,8 @@ def main():
                     recorded_pose_errors_m=paused_errors,seek_pose_errors_m=seek_errors,
                     image_changed_after_seek=True,auto_pause_at_end=True,restart_passed=True,
                     ca_risk_passed=True,ct_risk_passed=True,prediction_error_rows=24,
-                    flight_processes_absent=True)
+                    flight_processes_absent=True,directional_envelope_passed=True,
+                    symmetric_switch_passed=True)
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(report,indent=2)+'\n')
         print(json.dumps(report,indent=2))

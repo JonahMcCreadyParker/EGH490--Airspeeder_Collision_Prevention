@@ -7,5 +7,12 @@
   "history_s": 0.5,
   "max_gap_s": 0.15,
   "layer_fractions": [0.25, 0.5, 1.0],
-  "show_layers": true
+  "show_layers": true,
+  "envelope_model": "directional",
+  "forward_time_s": 0.5,
+  "rear_time_s": 0.1,
+  "lateral_time_s": 1.0,
+  "lateral_uncertainty_m": [0.0, 0.0],
+  "lateral_release_s": 1.0,
+  "lateral_smoothing_max_gap_s": 0.75
 }
