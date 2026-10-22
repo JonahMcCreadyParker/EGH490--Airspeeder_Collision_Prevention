@@ -79,6 +79,13 @@ def main():
         assert state[0]['risk'] and state[0]['status']=='REPLAY'
         send(model='CA')
         wait(lambda:state[0]['model']=='CA' and state[0].get('risk'))
+        send(model='CT')
+        wait(lambda:state[0]['model']=='CT' and state[0].get('risk'))
+        assert len(state[0]['ct_turn_rates_rad_s'])==2
+        assert np.isfinite(state[0]['ct_turn_rates_rad_s']).all()
+        send(replay_paused=False)
+        wait(lambda:len(state[0].get('prediction_errors',[]))==24,seconds=15)
+        assert {row['model'] for row in state[0]['prediction_errors']}=={'CV','CA','CT'}
         generation=timeline[0]['generation']
         send(replay_seek_s=recording.end-.2)
         wait(lambda:timeline[0]['generation']>generation)
@@ -93,7 +100,8 @@ def main():
         report=dict(recording=str(recording.folder),pause_clock_frozen=True,
                     recorded_pose_errors_m=paused_errors,seek_pose_errors_m=seek_errors,
                     image_changed_after_seek=True,auto_pause_at_end=True,restart_passed=True,
-                    ca_risk_passed=True,flight_processes_absent=True)
+                    ca_risk_passed=True,ct_risk_passed=True,prediction_error_rows=24,
+                    flight_processes_absent=True)
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(report,indent=2)+'\n')
         print(json.dumps(report,indent=2))

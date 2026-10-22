@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import time
 import numpy as np
-from risk_baseline import state_from_history, predict, observed_at, pair_risk, heading_envelope
+from risk_baseline import MODELS, CT_SPEED_FLOOR_MPS, state_from_history, predict, observed_at, pair_risk, heading_envelope
 
 
 def load(path):
@@ -26,8 +26,9 @@ def run(args):
     streams = [load(p) for p in args.positions]
     horizons = np.array([0.5,1.,1.5,2.])
     offsets = np.linspace(0,2,41)
-    errors = {(model,n,h): [] for model in ('CV','CA') for n in (1,2) for h in horizons}
+    errors = {(model,n,h): [] for model in MODELS for n in (1,2) for h in horizons}
     samples, timings = [], []
+    predictor_timings = {model: [] for model in MODELS}
     skipped = 0
     start = max(t[0] for t,p in streams)+args.history_s
     stop = min(t[-1] for t,p in streams)-2.
@@ -37,9 +38,12 @@ def run(args):
         if any(s is None for s in states) or any(p is None for p in actual):
             skipped += 1
             continue
-        for model in ('CV','CA'):
-            for n, (state, truth) in enumerate(zip(states,actual),1):
-                residuals = np.linalg.norm(predict(state,horizons,model)-truth,axis=1)
+        for model in MODELS:
+            before_predict = time.perf_counter()
+            forecasts = [predict(state,horizons,model) for state in states]
+            predictor_timings[model].append((time.perf_counter()-before_predict)*1000)
+            for n, (forecast, truth) in enumerate(zip(forecasts,actual),1):
+                residuals = np.linalg.norm(forecast-truth,axis=1)
                 for h,e in zip(horizons,residuals):
                     errors[model,n,h].append(float(e))
             before = time.perf_counter()
@@ -73,23 +77,28 @@ def run(args):
         horizons_s=horizons.tolist(),prediction_path_step_s=0.05,
         source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in (Path(__file__),Path(__file__).with_name('risk_baseline.py'))},
-        accepted_windows=len(samples)//2,skipped_windows=skipped,prediction_errors=statistics,
+        models=list(MODELS),ct_speed_floor_mps=CT_SPEED_FLOOR_MPS,
+        predictor_pair_runtime_ms={model:dict(mean=float(np.mean(values)),
+            p95=float(np.percentile(values,95)),maximum=float(max(values)))
+            for model,values in predictor_timings.items()},
+        accepted_windows=len(samples)//len(MODELS),skipped_windows=skipped,prediction_errors=statistics,
         risk_runtime_ms=dict(mean=float(np.mean(timings)),p95=float(np.percentile(timings,95)),
                              maximum=float(max(timings))),
         predicted_breach_windows={model:{envelope:sum(
             row[envelope]['first_entry_s'] is not None for row in samples if row['model']==model)
-            for envelope in ('fixed','dynamic','heading_aware')} for model in ('CV','CA')},
+            for envelope in ('fixed','dynamic','heading_aware')} for model in MODELS},
         limitations=[
             'Recorded PX4 position estimates are the observed reference, not independent physical ground truth.',
             'Causal quadratic position fit supplies shared velocity and acceleration inputs; no future samples or route targets.',
             'Envelope parameters are uncalibrated experimental settings; no collision probability or pilot-response claim.',
             'No uncertainty calibration, collision-volume labels, warning thresholds or flight-control coupling.',
-            'CA envelope checks use piecewise-linear 0.05 s segments.',
+            'CA/CT envelope checks use piecewise-linear 0.05 s segments.',
+            'CT uses constant horizontal turn rate and speed with vertical CV; below 0.5 m/s horizontal speed it falls back to CV. This estimator threshold is experimental, not calibrated.',
             'Heading envelopes use measured motion direction, frozen at issue; below the speed floor use an isotropic fallback.',
             'Heading clearance is dimensionless scaled distance minus one, not Euclidean metres.',
             'Changing-axis heading paths are piecewise linear in scaled coordinates; not exact continuous ellipsoid motion.',
             'Pair-displacement ellipsoids are experimental decision boundaries, not exact Minkowski sums of vehicle volumes.',
-            'Position error metrics use Euclidean position-error norms. Runtime covers risk calculation only.'])
+            'Position error metrics use Euclidean position-error norms. Risk runtime covers risk calculation only; predictor_pair_runtime_ms times two vehicle forecasts, excluding the common state fit. These are host timings, not deadline guarantees.'])
     (args.output/'baseline_report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     return report
 

@@ -58,7 +58,7 @@ class ReplayTests(unittest.TestCase):
         for t in np.arange(.5,3.001,.1):
             self.clock(float(round(t,6)));self.node.update()
         rows=self.node.prediction_errors.report()
-        self.assertEqual(len(rows),16)
+        self.assertEqual(len(rows),24)
         self.assertTrue(all(r['count']>0 and r['maximum_m']<1e-5 for r in rows))
         for _ in range(5):self.clock(3.);self.node.update()
         self.assertEqual(rows,self.node.prediction_errors.report())

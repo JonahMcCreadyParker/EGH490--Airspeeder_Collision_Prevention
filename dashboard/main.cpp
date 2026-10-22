@@ -149,7 +149,7 @@ public:
     health=new QLabel("●  WAITING FOR LIVE DATA");health->setStyleSheet("color:#a3b2c6;");
     header->addWidget(health);header->addSpacing(20);
     header->addWidget(new QLabel("Predictor"));
-    model=new QComboBox;model->addItems({"CV","CA"});header->addWidget(model);
+    model=new QComboBox;model->addItems({"CV","CA","CT"});header->addWidget(model);
     auto fitLap=new QPushButton("Fit lap");
     fitLap->setToolTip("Fit the entire lap to the top-down pane, keeping north up");
     header->addWidget(fitLap);

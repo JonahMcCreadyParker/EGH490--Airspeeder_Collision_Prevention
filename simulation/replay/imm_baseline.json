@@ -1,0 +1,11 @@
+{
+  "measurement_std_m": 0.25,
+  "acceleration_psd": 0.5,
+  "jerk_psd": 2.0,
+  "turn_acceleration_psd": 0.02,
+  "switch_rate_per_s": 0.2,
+  "initial_velocity_std_mps": 2.0,
+  "initial_acceleration_std_mps2": 2.0,
+  "initial_turn_std_rad_s": 0.3,
+  "forecast_step_s": 0.05
+}

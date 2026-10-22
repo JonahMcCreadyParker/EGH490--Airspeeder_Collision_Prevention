@@ -16,9 +16,9 @@ class ErrorScoringTests(unittest.TestCase):
         for t in np.arange(1.,3.01,.05):
             for vehicle in (0,1):tracker.observe(vehicle,float(t),(float(t*t),0.,0.))
         rows=tracker.report()
-        self.assertEqual(len(rows),16)
+        self.assertEqual(len(rows),24)
         for row in rows:
-            expected=row['horizon_s']**2 if row['model']=='CV' else 0.
+            expected=0. if row['model']=='CA' else row['horizon_s']**2
             self.assertAlmostEqual(row['rmse_m'],expected,places=8)
             self.assertEqual(row['count'],1)
         tracker.issue(1.,[state,state])

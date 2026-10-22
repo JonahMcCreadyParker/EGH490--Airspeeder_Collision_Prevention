@@ -18,7 +18,7 @@ from tf2_ros import StaticTransformBroadcaster
 import yaml
 
 from replay_risk_baseline import load
-from risk_baseline import state_from_history, observed_at, predict, pair_risk, heading_envelope, validate_layers
+from risk_baseline import MODELS, state_from_history, observed_at, predict, pair_risk, heading_envelope, validate_layers
 
 ROOT = Path(__file__).resolve().parents[1]
 COLORS = ((0.15,0.75,1.,1.), (1.,0.5,0.15,1.))
@@ -388,7 +388,7 @@ def main():
     parser.add_argument('--headless',action='store_true',help='Publish without the playback control window')
     parser.add_argument('--duration',type=float,help='Exit after this many wall seconds (smoke check)')
     parser.add_argument('--start-offset',type=float,default=0.,help='Initial seconds into the shared replay interval')
-    parser.add_argument('--model',choices=('CV','CA'),default='CV')
+    parser.add_argument('--model',choices=MODELS,default='CV')
     args = parser.parse_args()
     folder,paths = find_recording(args.race)
     settings = json.loads(args.settings.read_text())
@@ -447,7 +447,7 @@ def main():
             play = QtWidgets.QPushButton('Play')
             speed = QtWidgets.QComboBox();speed.addItems(['0.25','0.5','1','2','4'])
             speed.setCurrentText('1')
-            model = QtWidgets.QComboBox();model.addItems(['CV','CA'])
+            model = QtWidgets.QComboBox();model.addItems(list(MODELS))
             model.setCurrentText(args.model)
             row.addWidget(play);row.addWidget(QtWidgets.QLabel('Speed'));row.addWidget(speed)
             row.addWidget(QtWidgets.QLabel('Predictor'));row.addWidget(model)

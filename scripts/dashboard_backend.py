@@ -22,7 +22,7 @@ from visualization_msgs.msg import MarkerArray, Marker
 from px4_msgs.msg import VehicleLocalPosition, VehicleStatus
 from bend_lap_geometry import WorldFrame, LocalFrame, load_lap
 from race_replay_view import Markers, COLORS, ROOT, number
-from risk_baseline import state_from_history, predict, pair_risk, heading_envelope, validate_layers
+from risk_baseline import MODELS, CT_SPEED_FLOOR_MPS, coordinated_turn_rate, state_from_history, predict, pair_risk, heading_envelope, validate_layers
 from live_prediction_errors import LivePredictionErrors
 
 
@@ -138,7 +138,7 @@ class LiveObserver(Node):
         try:
             values=json.loads(msg.data)
             model=values.get('model',self.model)
-            if model not in ('CV','CA'):
+            if model not in MODELS:
                 raise ValueError('Unknown predictor')
             old=self.settings['layer_fractions']
             fractions=validate_layers((float(values.get('inner_percent',100*old[0]))/100,
@@ -230,7 +230,7 @@ class LiveObserver(Node):
             f'Observation status: {reason}\n\n'
             'PX4 position sources:\n'+
             '\n'.join(topic(f'/vehicle_{i}/fmu/out/vehicle_local_position',VehicleLocalPosition) for i in (1,2))+
-            '\n\nRisk: causal 0.5 s history; CV/CA; 2 s forecast\n'
+            '\n\nRisk: causal 0.5 s history; CV/CA/CT; 2 s forecast\n'
             'Frames: each estimator origin converted to common Gazebo world\n'
             'Missing or stale data suppresses risk output.')
         if self.source=='replay':
@@ -259,6 +259,8 @@ class LiveObserver(Node):
                                       s['heading_speed_floor_mps'],s['layer_fractions'])
             payload.update(risk=risk,envelope=envelope,
                            observation_time_s=stamp,separation_m=float(np.linalg.norm(states[1][0]-states[0][0])))
+            payload['ct_turn_rates_rad_s']=[coordinated_turn_rate(state) for state in states]
+            payload['ct_speed_floor_mps']=CT_SPEED_FLOOR_MPS
             lines=[f'{self.model} · sample {stamp:.3f} s',
                    f'Closing speed: {risk["closing_speed_mps"]:.2f} m/s',
                    f'CV future CPA: {risk["cv_cpa"]["dcpa"]:.2f} m @ {risk["cv_cpa"]["tcpa"]:.2f} s',
@@ -267,6 +269,12 @@ class LiveObserver(Node):
                    f'Pair base semi-axes: {s["pair_axes_m"]} m',
                    f'Response allowance: {s["response_s"]} s (experimental)',
                    f'Uncertainty growth: {s["uncertainty_growth_mps"]} m/s (uncalibrated)']
+            if self.model == 'CT':
+                lines.append('CT: constant horizontal speed/turn rate; vertical CV')
+                for i,state in enumerate(states):
+                    fallback=np.linalg.norm(state[1][:2]) < CT_SPEED_FLOOR_MPS
+                    lines.append(f'Vehicle {i+1} turn: {math.degrees(coordinated_turn_rate(state)):.2f} deg/s'
+                                 + (' (low-speed CV fallback)' if fallback else ''))
             for i,vehicle in enumerate(envelope['per_vehicle']):
                 xyz=states[i][0].copy();xyz[2]=.2
                 heading=vehicle['heading_rad'];axes=np.array(vehicle['issue_semi_axes_m'])
@@ -305,8 +313,8 @@ class LiveObserver(Node):
             self.last_error_report=now
         payload['prediction_errors']=self.error_rows
         payload['prediction_text']=(
-            'CV / CA — issued forecasts vs later PX4 observations\n'
-            'Euclidean position errors; both models share causal inputs.\n'
+            'CV / CA / CT — issued forecasts vs later observations\n'
+            'Euclidean position errors; all models share causal inputs.\n'
             'No future samples enter prediction. Not independent ground truth.\n\n'
             'MODEL  VEH  HORIZON    N     RMSE      P95      MAX\n'+
             '\n'.join(f'{r["model"]:5}  {r["vehicle"]:3}  {r["horizon_s"]:5.1f}s  {r["count"]:5}  '

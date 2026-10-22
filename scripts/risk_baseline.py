@@ -11,9 +11,26 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src/airspeeder_core'))
 from airspeeder_core.cpa import calculate_cpa
 
+MODELS = ('CV', 'CA', 'CT')
+# Experimental estimator guard, independent of race/controller settings.
+CT_SPEED_FLOOR_MPS = 0.5
+
+
+def coordinated_turn_rate(state):
+    """Signed horizontal rate in rad/s (world XY counterclockwise positive).
+
+    Below 0.5 m/s the turn estimate is ill-conditioned; use CV instead.
+    Tangential acceleration is deliberately excluded from constant-speed CT.
+    """
+    _, v, a = state
+    speed2 = float(v[0]**2 + v[1]**2)
+    if speed2 < CT_SPEED_FLOOR_MPS**2:
+        return 0.
+    return float((v[0]*a[1] - v[1]*a[0])/speed2)
+
 
 def state_from_history(times, positions, now, window=0.5, max_gap=0.15):
-    """Fit a causal quadratic to recent positions for common CV/CA inputs."""
+    """Fit a causal quadratic to recent positions for common CV/CA/CT inputs."""
     end = np.searchsorted(times, now, side='right')
     start = np.searchsorted(times, now-window)
     t, p = times[start:end], positions[start:end]
@@ -21,17 +38,27 @@ def state_from_history(times, positions, now, window=0.5, max_gap=0.15):
         return None
     if now-t[-1] > max_gap or np.max(np.diff(t)) > max_gap:
         return None
-    # The fit uses past data only; its derivative is shared by both predictors.
+    # The fit uses past data only; its derivatives are shared by all predictors.
     coefficients = np.polynomial.polynomial.polyfit(t-now, p, 2)
     return coefficients[0], coefficients[1], 2*coefficients[2]
 
 
 def predict(state, offsets, model):
-    if model not in ('CV', 'CA'):
-        raise ValueError('Expected CV or CA.')
+    if model not in MODELS:
+        raise ValueError('Expected CV, CA or CT.')
     p, v, a = state
     t = np.asarray(offsets)[:, None]
-    return p + t*v + (0.5*t*t*a if model == 'CA' else 0.)
+    if model != 'CT':
+        return p + t*v + (0.5*t*t*a if model == 'CA' else 0.)
+    omega = coordinated_turn_rate(state)
+    theta = omega*t[:, 0]
+    # Sinc forms preserve the straight-line limit without cancellation.
+    along = t[:, 0]*np.sinc(theta/np.pi)
+    across = 0.5*omega*t[:, 0]**2*np.sinc(theta/(2*np.pi))**2
+    result = p + t*v  # Independent vertical constant velocity.
+    result[:, 0] = p[0] + along*v[0] - across*v[1]
+    result[:, 1] = p[1] + across*v[0] + along*v[1]
+    return result
 
 
 def observed_at(times, positions, targets, max_gap=0.15):
