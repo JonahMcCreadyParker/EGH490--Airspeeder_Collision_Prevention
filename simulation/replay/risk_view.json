@@ -1,0 +1,11 @@
+{
+  "pair_clearance_m": 4.0,
+  "pair_axes_m": [4.0, 4.0, 4.0],
+  "response_s": 0.5,
+  "uncertainty_growth_mps": 0.0,
+  "heading_speed_floor_mps": 0.5,
+  "history_s": 0.5,
+  "max_gap_s": 0.15,
+  "layer_fractions": [0.25, 0.5, 1.0],
+  "show_layers": true
+}

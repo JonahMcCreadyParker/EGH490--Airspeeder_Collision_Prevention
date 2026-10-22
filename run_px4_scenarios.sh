@@ -22,6 +22,14 @@ setup_ros() {
 setup_gazebo() {
     setup_ros
     source "$PX4/build/px4_sitl_default/rootfs/gz_env.sh"
+    if [[ "${BEND_DASHBOARD_CAMERAS:-0}" == 1 ]]; then
+        local dashboard_config="$WORKSPACE/build/airspeeder_dashboard/dashboard_server.config"
+        [[ -f "$dashboard_config" ]] || {
+            printf 'Prepare camera support first: ./run_dashboard.sh --build-only\n' >&2
+            return 1
+        }
+        export GZ_SIM_SERVER_CONFIG_PATH="$dashboard_config"
+    fi
     export GZ_SIM_RESOURCE_PATH="$WORKSPACE/simulation/models:${GZ_SIM_RESOURCE_PATH:-}"
     export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
 }
@@ -82,9 +90,14 @@ worker() {
             trap cleanup_gazebo EXIT
             trap 'exit 0' HUP INT TERM
 
-            setsid gz sim -r --render-engine ogre -v 3 \
-                --gui-config "${GUI_CONFIG:-$WORKSPACE/simulation/gui/bend_px4.config}" \
-                "$WORLD" &
+            if [[ "${BEND_HEADLESS:-0}" == 1 ]]; then
+                # Server + OGRE camera sensors, without a Gazebo application window.
+                setsid gz sim -s -r --render-engine ogre -v 3 "$WORLD" &
+            else
+                setsid gz sim -r --render-engine ogre -v 3 \
+                    --gui-config "${GUI_CONFIG:-$WORKSPACE/simulation/gui/bend_px4.config}" \
+                    "$WORLD" &
+            fi
 
             gz_process_group=$!
             wait "$gz_process_group"
@@ -92,6 +105,10 @@ worker() {
 
         clock)
             setup_ros
+            if [[ "${BEND_HEADLESS:-0}" == 1 ]]; then
+                exec /opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge \
+                    --ros-args -p config_file:="$WORKSPACE/simulation/dashboard/clock_bridge.yaml"
+            fi
             exec ros2 run ros_gz_bridge parameter_bridge \
                 '/world/bend_px4/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock' \
                 --ros-args -r /world/bend_px4/clock:=/clock
@@ -103,15 +120,17 @@ worker() {
             source "$HOME/.venvs/px4-v1.16/bin/activate"
 
             wait_for_service /world/bend_px4/scene/info
-            wait_for_service /gui/follow
+            if [[ "${BEND_HEADLESS:-0}" != 1 ]]; then
+                wait_for_service /gui/follow
+            fi
 
             cd "$PX4"
 
             export PX4_GZ_STANDALONE=1
             export PX4_GZ_MODEL_POSE="-457.377991,-47.982540,4.875"
             export PX4_GZ_FOLLOW=1
-            export PX4_GZ_FOLLOW_OFFSET_X=-8
-            export PX4_GZ_FOLLOW_OFFSET_Y=-8
+            export PX4_GZ_FOLLOW_OFFSET_X=-4.46
+            export PX4_GZ_FOLLOW_OFFSET_Y=-4.46
             export PX4_GZ_FOLLOW_OFFSET_Z=6
 
             if [[ "$role" == px4-race* ]]; then
@@ -136,6 +155,11 @@ worker() {
                 fi
                 # Known simulated sensor calibration; isolated from the single-drone params.
                 export PX4_PARAM_CAL_MAG0_XOFF=0 PX4_PARAM_CAL_MAG0_YOFF=0 PX4_PARAM_CAL_MAG0_ZOFF=0
+            fi
+
+            if [[ "${BEND_HEADLESS:-0}" == 1 ]]; then
+                unset PX4_GZ_FOLLOW
+                export HEADLESS=1
             fi
 
             # Use Gazebo simulation time from startup.
@@ -168,8 +192,12 @@ worker() {
             if [[ "$role" == px4 ]]; then
                 setsid make px4_sitl gz_x500 <&0 &
             else
+                local px4_options=()
+                # Background workers have no stdin; disable the interactive PX4
+                # shell to prevent an EOF prompt loop consuming CPU and logs.
+                [[ "${BEND_HEADLESS:-0}" == 1 ]] && px4_options+=(-d)
                 setsid "$PX4/build/px4_sitl_default/bin/px4" \
-                    "$PX4/build/px4_sitl_default/etc" -i "$instance" -w "$state_dir" <&0 &
+                    "$PX4/build/px4_sitl_default/etc" -i "$instance" -w "$state_dir" "${px4_options[@]}" <&0 &
             fi
             px4_process_group=$!
             wait "$px4_process_group"

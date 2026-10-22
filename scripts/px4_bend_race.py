@@ -15,6 +15,11 @@ from rclpy.signals import SignalHandlerOptions
 from bend_lap_geometry import Trajectory
 from bend_race_geometry import offset_route, desired_gap, follower_rate
 from px4_bend_lap import BendLap
+from std_msgs.msg import String
+
+# Reuse the research baseline directly when launched without a colcon overlay.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src/airspeeder_core'))
+from airspeeder_core.cpa import calculate_cpa
 
 
 class Racer(BendLap):
@@ -140,6 +145,9 @@ class Race:
         self.failed = False
         self.failure_reason = None
         self.rows = 0
+        self.last_cpa_log = None
+        self.metrics_pub = None
+        self.observed_lap_metrics = {}
 
     def abort(self, reason):
         if self.failed:
@@ -165,7 +173,7 @@ class Race:
             return
         positions, speeds, stations, world_velocities = [], [], [], []
         for v, p in zip(self.vehicles, samples):
-            if not p.xy_valid or not p.z_valid or not all(math.isfinite(x) for x in (p.x,p.y,p.z,p.vx,p.vy,p.vz)) or v.reset_counters != (p.xy_reset_counter,p.z_reset_counter,p.ref_timestamp):
+            if not p.xy_valid or not p.z_valid or not p.v_xy_valid or not p.v_z_valid or not all(math.isfinite(x) for x in (p.x,p.y,p.z,p.vx,p.vy,p.vz)) or v.reset_counters != (p.xy_reset_counter,p.z_reset_counter,p.ref_timestamp):
                 self.abort('Invalid or reset estimator in race telemetry.'); return
             xyz = (p.x,p.y,p.z)
             positions.append(v.frame.from_ned(xyz))
@@ -180,12 +188,48 @@ class Race:
             norm = math.hypot(*tangent)
             speeds.append(sum(x*y for x,y in zip((p.vx,p.vy,p.vz),tangent))/norm)
         separation = math.dist(*positions)
+        # Align estimates to the later sample, never mixing estimator origins.
+        cpa_time = max(p.timestamp_sample for p in samples)
+        aligned = [
+            tuple(x + velocity * ((cpa_time-p.timestamp_sample)/1e6)
+                  for x, velocity in zip(position, velocities))
+            for p, position, velocities in zip(samples, positions, world_velocities)
+        ]
+        cpa = calculate_cpa(aligned[0], world_velocities[0],
+                            aligned[1], world_velocities[1], horizon=3.0)
         self.minimum = min(self.minimum,separation)
         if a.phase == b.phase == 'LAP':
             self.minimum_racing = min(self.minimum_racing,separation)
         closing = sum((vb-va)*(pa-pb)/separation for va,vb,pa,pb in zip(*world_velocities,*positions)) if separation > 1e-6 else 0.0
         self.measurement = dict(gap=stations[0]-stations[1], leader_speed=speeds[0],
                                 leader_station=stations[0], separation=separation, closing_speed=closing)
+        if self.metrics_pub is not None:
+            # Optional read-only dashboard feed; never used by flight/risk logic.
+            vehicles = []
+            for index,v in enumerate(self.vehicles,1):
+                observed = self.observed_lap_metrics.setdefault(index,dict(
+                    start=None,end=None,maximum_reference_error_m=0.,minimum_interior_speed_mps=None))
+                p = v.samples['position'][0]
+                reference_error = math.dist((p.x,p.y,p.z),v.reference)
+                if v.phase == 'LAP':
+                    if observed['start'] is None: observed['start'] = now
+                    observed['maximum_reference_error_m'] = max(observed['maximum_reference_error_m'],reference_error)
+                    if 120 < v.plan_distance < v.plan.distance[-1]-120:
+                        speed = math.hypot(p.vx,p.vy,p.vz)
+                        previous = observed['minimum_interior_speed_mps']
+                        observed['minimum_interior_speed_mps'] = speed if previous is None else min(previous,speed)
+                if v.lap_completed and observed['end'] is None: observed['end'] = now
+                checks = v.waypoints.report(v.lap_completed) if v.waypoints is not None else {}
+                vehicles.append(dict(number=index,phase=v.phase,lap_completed=v.lap_completed,
+                    lap_elapsed_s=((observed['end'] if observed['end'] is not None else now)-observed['start']
+                                   if observed['start'] is not None else None),
+                    reference_error_m=reference_error,max_cross_track_m=v.max_cross_track,
+                    maximum_reference_error_m=observed['maximum_reference_error_m'],
+                    minimum_interior_speed_mps=observed['minimum_interior_speed_mps'],
+                    waypoints_passed=checks.get('passed'),waypoints_total=checks.get('total')))
+            self.metrics_pub.publish(String(data=json.dumps(dict(time_s=now,
+                minimum_separation_m=self.minimum,gap_m=self.measurement['gap'],vehicles=vehicles),
+                allow_nan=False)))
         if separation < 3.5 and not all(v.done for v in self.vehicles):
             self.abort('Measured inter-vehicle separation below 3.5 m; Land requested for aircraft still owned in Offboard.'); return
         if self.started is None and a.phase == b.phase == 'GRID':
@@ -203,21 +247,36 @@ class Race:
             self.writer.writerow(['sim_time_s','phase_1','phase_2','timestamp_1_us','timestamp_2_us',
                                   'x1_m','y1_m','z1_m','x2_m','y2_m','z2_m','separation_m',
                                   'station_1_m','station_2_m','gap_m','desired_gap_m','along_track_speed_1_mps',
-                                  'along_track_speed_2_mps','relative_along_track_speed_mps','follower_rate','closing_speed_mps'])
+                                  'along_track_speed_2_mps','relative_along_track_speed_mps','follower_rate','closing_speed_mps',
+                                  'cpa_timestamp_us','raw_tcpa_s','tcpa_s','dcpa_m',
+                                  'window_tcpa_s','window_dcpa_m','cpa_motion'])
             a.get_logger().info(f'Race log: {self.folder}')
         if self.file:
             self.writer.writerow([now,a.phase,b.phase,*[p.timestamp_sample for p in samples],
                                   *positions[0],*positions[1],separation,*stations,self.measurement['gap'],
                                   desired_gap(now-self.started,self.gap,self.amplitude,self.period)[0],
-                                  *speeds,speeds[1]-speeds[0],b.pace,closing])
+                                  *speeds,speeds[1]-speeds[0],b.pace,closing,
+                                  cpa_time,cpa['raw_tcpa'],cpa['tcpa'],cpa['dcpa'],
+                                  cpa['window_tcpa'],cpa['window_dcpa'],cpa['motion']])
             self.rows += 1
             if self.rows%100 == 0: self.file.flush()
+            if self.last_cpa_log is None or now-self.last_cpa_log >= 1.0:
+                self.last_cpa_log = now
+                a.get_logger().info(
+                    f"Vehicles 1/2 CV baseline: d_CPA={cpa['dcpa']:.2f} m, "
+                    f"T_CPA={cpa['tcpa']:.2f} s | 3 s window: "
+                    f"d_CPA={cpa['window_dcpa']:.2f} m, "
+                    f"T_CPA={cpa['window_tcpa']:.2f} s | {cpa['motion']}")
 
     def close(self):
         if self.file:
             self.file.close()
             (self.folder/'summary.json').write_text(json.dumps(dict(
                 configuration=self.configuration, failed=self.failed, reason=self.failure_reason,
+                cpa_baseline=dict(model='constant_velocity', horizon_s=3.0,
+                                  pair=[1,2], frame='Gazebo world',
+                                  time_alignment='later PX4 timestamp_sample',
+                                  samples=self.rows),
                 completed=all(v.done and not v.exit_code and v.lap_completed for v in self.vehicles),
                 minimum_separation_m=self.minimum,
                 minimum_simultaneous_lap_separation_m=self.minimum_racing if math.isfinite(self.minimum_racing) else None,
@@ -244,6 +303,7 @@ def main():
         b = Racer(race,2)
         race.vehicles.append(b)
         for v in race.vehicles: executor.add_node(v)
+        race.metrics_pub = a.create_publisher(String,'/airspeeder/race/metrics',10)
         timer = a.create_timer(0.05,race.update)
         while rclpy.ok() and not all(v.done for v in race.vehicles):
             executor.spin_once(timeout_sec=0.1)

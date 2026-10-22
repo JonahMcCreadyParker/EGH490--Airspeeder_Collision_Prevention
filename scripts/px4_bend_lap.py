@@ -315,7 +315,11 @@ class BendLap(Node):
         if not fresh:
             self.ready_since = None
             if self.phase != "WAITING" or now-self.entered > 120:
-                self.fail("Missing or stale telemetry; check the simulation clock and DDS connection.")
+                ages = ", ".join(
+                    f"{key}: source age={now-message.timestamp/1e6:.3f}s, receipt age={now-arrival:.3f}s"
+                    for key, (message, arrival) in self.samples.items())
+                self.fail(f"Missing or stale telemetry at sim {now:.3f}s; {ages}. "
+                          "Check the simulation clock and DDS connection.")
             return
         position, status, landed = [self.samples[k][0] for k in ("position", "status", "landed")]
         xyz, speed = (position.x, position.y, position.z), (position.vx, position.vy, position.vz)

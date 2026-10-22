@@ -60,6 +60,57 @@ class ControllerGuardTests(unittest.TestCase):
 
 
 class RaceGuardTests(unittest.TestCase):
+    def test_cpa_pair_symmetry_and_nonclosing_cases(self):
+        from px4_bend_race import calculate_cpa
+        a, b = (0.,0.,0.), (10.,0.,0.)
+        va, vb = (1.,0.,0.), (-1.,0.,0.)
+        self.assertEqual(calculate_cpa(a,va,b,vb),calculate_cpa(b,vb,a,va))
+        separating = calculate_cpa(a,vb,b,va)
+        self.assertEqual(separating['tcpa'],0.)
+        self.assertEqual(separating['dcpa'],10.)
+        parallel = calculate_cpa(a,va,b,va)
+        self.assertIsNone(parallel['raw_tcpa'])
+        self.assertEqual(parallel['window_dcpa'],10.)
+
+    def test_cpa_log_aligns_both_vehicles_and_uses_shared_frame(self):
+        import csv
+        import io
+        from px4_bend_race import Race
+        race = Race()
+        race.started = 1.0
+        race.file = io.StringIO()
+        race.writer = csv.writer(race.file)
+        # At t=10: world positions 0 and 10, velocities +1 and -1.
+        # The second estimator uses a different origin and an older sample.
+        for x, vx, stamp, origin in ((0., 1., 10000000, 0.),
+                                     (-89.95, -1., 9950000, 100.)):
+            p = NS(x=x,y=0.,z=0.,vx=vx,vy=0.,vz=0.,
+                   timestamp_sample=stamp,xy_valid=True,z_valid=True,
+                   v_xy_valid=True,v_z_valid=True,xy_reset_counter=0,
+                   z_reset_counter=0,ref_timestamp=1)
+            v = NS(done=False,exit_code=0,frame=NS(
+                from_ned=lambda xyz, o=origin: (xyz[0]+o,xyz[1],xyz[2])),
+                centre_plan=NS(project_distance=lambda xyz,i: 0.,
+                               points=[(0.,0.,0.),(100.,0.,0.)],
+                               distance=[0.,100.]),
+                centre_index=0,reset_counters=(0,0,1),phase='LAP',
+                samples={'position':(p,10.)},now=lambda:10.,pace=1.,
+                get_logger=lambda:Mock(),fail=Mock())
+            race.vehicles.append(v)
+        race.update()
+        row = next(csv.reader(io.StringIO(race.file.getvalue())))
+        self.assertEqual(int(row[-7]),10000000)
+        self.assertAlmostEqual(float(row[-6]),5.)
+        self.assertAlmostEqual(float(row[-5]),5.)
+        self.assertAlmostEqual(float(row[-4]),0.)
+        self.assertAlmostEqual(float(row[-3]),3.)
+        self.assertAlmostEqual(float(row[-2]),4.)
+        # Invalid velocity must not generate another CPA sample.
+        race.vehicles[1].samples['position'][0].v_xy_valid = False
+        race.update()
+        self.assertEqual(race.rows,1)
+        self.assertTrue(race.failed)
+
     def test_separate_command_topics_and_sources(self):
         import rclpy
         from px4_bend_race import Race,Racer
@@ -120,7 +171,7 @@ class RaceGuardTests(unittest.TestCase):
         from bend_lap_geometry import Trajectory
         race=Race()
         for origin in (0.,100.):
-            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,x=0.,y=0.,z=25.,
+            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,v_xy_valid=True,v_z_valid=True,x=0.,y=0.,z=25.,
                  vx=0.,vy=0.,vz=0.,xy_reset_counter=0,z_reset_counter=0,ref_timestamp=1)
             frame=NS(from_ned=lambda xyz,o=origin:(xyz[0]+o,xyz[1],xyz[2]))
             n=NS(done=False,exit_code=0,frame=frame,now=lambda:10.,phase='WAITING',
@@ -137,7 +188,7 @@ class RaceGuardTests(unittest.TestCase):
         from bend_lap_geometry import Trajectory
         race=Race()
         for y in (0.,3.):
-            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,x=0.,y=y,z=25.,
+            p=NS(timestamp_sample=10000000,xy_valid=True,z_valid=True,v_xy_valid=True,v_z_valid=True,x=0.,y=y,z=25.,
                  vx=0.,vy=0.,vz=0.,xy_reset_counter=0,z_reset_counter=0,ref_timestamp=1)
             n=NS(done=False,exit_code=0,frame=NS(from_ned=lambda xyz:xyz),now=lambda:10.,phase='GRID',
                  samples={'position':(p,10.)},reset_counters=(0,0,1),

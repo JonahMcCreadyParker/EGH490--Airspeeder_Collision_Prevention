@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Replay two recorded position streams without reading flight-plan settings."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import time
+import numpy as np
+from risk_baseline import state_from_history, predict, observed_at, pair_risk, heading_envelope
+
+
+def load(path):
+    with path.open() as stream:
+        rows = list(csv.DictReader(stream))
+    times = np.array([float(r['timestamp_sample_us'])/1e6 for r in rows])
+    positions = np.array([[float(r[f'est_world_{axis}_m']) for axis in 'xyz'] for r in rows])
+    if len(times) < 5 or not np.isfinite(times).all() or not np.isfinite(positions).all():
+        raise ValueError(f'Invalid or insufficient telemetry: {path}')
+    if np.any(np.diff(times) <= 0):
+        raise ValueError(f'Timestamps must increase strictly: {path}')
+    return times, positions
+
+
+def run(args):
+    streams = [load(p) for p in args.positions]
+    horizons = np.array([0.5,1.,1.5,2.])
+    offsets = np.linspace(0,2,41)
+    errors = {(model,n,h): [] for model in ('CV','CA') for n in (1,2) for h in horizons}
+    samples, timings = [], []
+    skipped = 0
+    start = max(t[0] for t,p in streams)+args.history_s
+    stop = min(t[-1] for t,p in streams)-2.
+    for now in np.arange(start,stop,args.interval_s):
+        states = [state_from_history(t,p,now,args.history_s,args.max_gap_s) for t,p in streams]
+        actual = [observed_at(t,p,now+horizons,args.max_gap_s) for t,p in streams]
+        if any(s is None for s in states) or any(p is None for p in actual):
+            skipped += 1
+            continue
+        for model in ('CV','CA'):
+            for n, (state, truth) in enumerate(zip(states,actual),1):
+                residuals = np.linalg.norm(predict(state,horizons,model)-truth,axis=1)
+                for h,e in zip(horizons,residuals):
+                    errors[model,n,h].append(float(e))
+            before = time.perf_counter()
+            risk = pair_risk(states,offsets,model,args.pair_clearance_m,
+                             args.response_s,args.uncertainty_growth_mps)
+            risk['heading_aware'] = heading_envelope(
+                states,offsets,model,
+                (args.pair_clearance_m,
+                 args.pair_lateral_clearance_m or args.pair_clearance_m,
+                 args.pair_vertical_clearance_m or args.pair_clearance_m),
+                args.response_s,args.uncertainty_growth_mps,args.heading_speed_floor_mps)
+            timings.append((time.perf_counter()-before)*1000)
+            samples.append(dict(time_s=float(now),model=model,**risk))
+    if not samples:
+        raise ValueError('No valid evaluation windows.')
+    args.output.mkdir(parents=True,exist_ok=True)
+    with (args.output/'risk_samples.jsonl').open('w') as stream:
+        for row in samples:
+            stream.write(json.dumps(row,allow_nan=False)+'\n')
+    statistics = []
+    for (model,n,h), values in errors.items():
+        a = np.array(values)
+        statistics.append(dict(model=model,vehicle=n,horizon_s=h,count=len(a),
+                               rmse_m=float(np.sqrt(np.mean(a*a))),
+                               mae_position_norm_m=float(np.mean(a)),
+                               p95_m=float(np.percentile(a,95)),maximum_m=float(max(a))))
+    report = dict(
+        inputs=[dict(path=str(p.resolve()),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+                for p in args.positions],
+        configuration={k:v for k,v in vars(args).items() if k not in ('positions','output')},
+        horizons_s=horizons.tolist(),prediction_path_step_s=0.05,
+        source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+                       for p in (Path(__file__),Path(__file__).with_name('risk_baseline.py'))},
+        accepted_windows=len(samples)//2,skipped_windows=skipped,prediction_errors=statistics,
+        risk_runtime_ms=dict(mean=float(np.mean(timings)),p95=float(np.percentile(timings,95)),
+                             maximum=float(max(timings))),
+        predicted_breach_windows={model:{envelope:sum(
+            row[envelope]['first_entry_s'] is not None for row in samples if row['model']==model)
+            for envelope in ('fixed','dynamic','heading_aware')} for model in ('CV','CA')},
+        limitations=[
+            'Recorded PX4 position estimates are the observed reference, not independent physical ground truth.',
+            'Causal quadratic position fit supplies shared velocity and acceleration inputs; no future samples or route targets.',
+            'Envelope parameters are uncalibrated experimental settings; no collision probability or pilot-response claim.',
+            'No uncertainty calibration, collision-volume labels, warning thresholds or flight-control coupling.',
+            'CA envelope checks use piecewise-linear 0.05 s segments.',
+            'Heading envelopes use measured motion direction, frozen at issue; below the speed floor use an isotropic fallback.',
+            'Heading clearance is dimensionless scaled distance minus one, not Euclidean metres.',
+            'Changing-axis heading paths are piecewise linear in scaled coordinates; not exact continuous ellipsoid motion.',
+            'Pair-displacement ellipsoids are experimental decision boundaries, not exact Minkowski sums of vehicle volumes.',
+            'Position error metrics use Euclidean position-error norms. Runtime covers risk calculation only.'])
+    (args.output/'baseline_report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('positions',type=Path,nargs=2)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--pair-clearance-m',type=float,required=True,
+                        help='Experimental combined pair clearance, independent of race gap')
+    parser.add_argument('--response-s',type=float,required=True,
+                        help='Experimental closing-speed allowance, not measured pilot response')
+    parser.add_argument('--uncertainty-growth-mps',type=float,default=0.)
+    parser.add_argument('--pair-lateral-clearance-m',type=float,
+                        help='Combined lateral pair semi-axis; defaults to pair clearance')
+    parser.add_argument('--pair-vertical-clearance-m',type=float,
+                        help='Combined vertical pair semi-axis; defaults to pair clearance')
+    parser.add_argument('--heading-speed-floor-mps',type=float,default=0.5,
+                        help='Experimental threshold below which track heading is treated as undefined')
+    parser.add_argument('--history-s',type=float,default=0.5)
+    parser.add_argument('--interval-s',type=float,default=0.5)
+    parser.add_argument('--max-gap-s',type=float,default=0.15)
+    args = parser.parse_args()
+    positive = (args.pair_clearance_m,args.history_s,args.interval_s,args.max_gap_s,
+                args.heading_speed_floor_mps) + tuple(x for x in
+                (args.pair_lateral_clearance_m,args.pair_vertical_clearance_m) if x is not None)
+    nonnegative = (args.response_s,args.uncertainty_growth_mps)
+    if any(not np.isfinite(x) or x <= 0 for x in positive) or any(
+            not np.isfinite(x) or x < 0 for x in nonnegative):
+        parser.error('Lengths/intervals must be positive; response and uncertainty must be nonnegative and finite.')
+    report = run(args)
+    print(json.dumps({k:report[k] for k in
+                     ('accepted_windows','skipped_windows','predicted_breach_windows','risk_runtime_ms')},indent=2))
+
+
+if __name__ == '__main__':
+    main()
