@@ -8,10 +8,22 @@ import tempfile
 import unittest
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from plot_prediction_errors import evaluate, run
+from plot_prediction_errors import ANALYSIS_MODELS, break_gaps, evaluate, grouped_statistics, run
 
 
 class PredictionPlotTests(unittest.TestCase):
+    def test_plot_lines_break_at_missing_observations(self):
+        t,p=break_gaps([0.,.1,.5,.6],np.array([[0,0],[1,0],[5,0],[6,0]]),.15)
+        self.assertTrue(np.isnan(t[2]))
+        self.assertTrue(np.isnan(p[2]).all())
+        np.testing.assert_array_equal(p[[0,1,3,4]],[[0,0],[1,0],[5,0],[6,0]])
+
+    def test_stationary_motion_does_not_invent_signed_horizontal_error(self):
+        t=np.arange(0.,4.01,.05)
+        rows,_=evaluate(t,np.zeros((len(t),3)),[1.])
+        self.assertTrue(all(not r['issue_heading_defined'] for r in rows))
+        self.assertTrue(all(r['error_left_m'] is None and r['error_along_m'] is None for r in rows))
+
     def test_constant_velocity_and_identical_model_horizon_coverage(self):
         t=np.arange(0.,5.01,.05)
         p=np.column_stack((10*t,3*t,t))
@@ -35,6 +47,23 @@ class PredictionPlotTests(unittest.TestCase):
             for axis in 'xyz':
                 self.assertEqual(a[f'predicted_{axis}_m'],b[f'predicted_{axis}_m'])
             self.assertAlmostEqual(b['error_m'],100.)
+            self.assertAlmostEqual(b['error_left_m'],-100.)
+            self.assertAlmostEqual(b['error_along_m'],0.,places=8)
+
+    def test_turn_groups_use_shared_motion_and_exclude_undefined_heading(self):
+        rows=[]
+        for vehicle in (1,2):
+            for model in ANALYSIS_MODELS:
+                for rate,error in ((1.,1.),(3.,4.)):
+                    rows.append(dict(vehicle=vehicle,model=model,horizon_s=2.,error_m=error,
+                        issue_horizontal_speed_mps=10.,causal_fit_turn_rate_rad_s=np.radians(rate)))
+        rows.append(dict(vehicle=1,model='CV',horizon_s=2.,error_m=1000.,
+                    issue_horizontal_speed_mps=0.,causal_fit_turn_rate_rad_s=10.))
+        grouped=grouped_statistics(rows,3.)
+        self.assertEqual(len(grouped),16)
+        for row in grouped:
+            self.assertEqual(row['count'],1)
+            self.assertAlmostEqual(row['rmse_m'],4. if row['turn_group']=='High turn rate' else 1.)
 
     def test_missing_future_bracket_drops_entire_issue_window(self):
         t=np.arange(0.,5.01,.05)
@@ -64,7 +93,12 @@ class PredictionPlotTests(unittest.TestCase):
             self.assertEqual(len(summary['filtered_prediction_errors']),6)
             self.assertEqual(summary['color_scale']['maximum_m'],5.)
             self.assertTrue(all(r['rmse_m']<1e-10 for r in summary['prediction_errors']))
-            for stem in ('lap_error_map_1s','prediction_error_over_time','imm_model_probabilities'):
+            for stem in ('lap_error_map_1s','prediction_error_over_time','imm_model_probabilities',
+                         'accuracy_vs_horizon','prediction_error_distribution','accuracy_by_turn_rate',
+                         'error_vs_speed',
+                         'signed_error_components','filtering_vs_imm','example_forecasts','recorded_race_overview',
+                         'separation_and_cpa','envelope_risk_comparison','boundary_entry_windows',
+                         'envelope_front_rear','envelope_left_right','envelope_shape_examples'):
                 for extension in args.formats:
                     self.assertGreater((output/f'{stem}.{extension}').stat().st_size,1000)
             exported=json.loads((output/'prediction_error_summary.json').read_text())
@@ -78,6 +112,14 @@ class PredictionPlotTests(unittest.TestCase):
                 probabilities=list(csv.DictReader(stream))
             for row in probabilities:
                 self.assertAlmostEqual(sum(float(row[f'probability_{m}']) for m in ('CV','CA','CT')),1.)
+            self.assertIn('flight.csv unavailable',exported['flight_evidence']['unavailable'][0])
+            self.assertTrue((output/'PRESENTATION_GUIDE.md').exists())
+            self.assertTrue((output/'index.html').exists())
+            manifest=json.loads((output/'artifact_manifest.json').read_text())['files']
+            self.assertIn('risk_analysis/baseline_report.json',manifest)
+            import hashlib
+            for name,entry in manifest.items():
+                self.assertEqual(entry['sha256'],hashlib.sha256((output/name).read_bytes()).hexdigest())
 
 
 if __name__=='__main__':unittest.main()

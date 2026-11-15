@@ -140,7 +140,23 @@ For presentation/report figures, run the standalone Python analysis below inside
 # Optional: --race /absolute/path/to/race_<run-id> --horizons 1 2 --color-max-m 5 --formats png pdf svg
 ```
 
+The same script now builds a presentation evidence pack: 22 figure families on the current complete recording, including the original heat maps, horizon-error curves, empirical error distributions, error-versus-speed scatter, low/high turn-rate RMSE, signed motion-frame errors, filtered-model controls versus IMM, example forecasts, IMM weights, recorded flight/tracking/waypoint evidence, 2 s CV CPA/TCPA, envelope extent histories, raw-versus-retained entry windows and matched-scale shape snapshots. It exports PNG/PDF by default; add `--formats png pdf svg` for all formats. No simulation is required to regenerate the plots.
+
+Open `index.html` in the output folder to browse the figures and read `PRESENTATION_GUIDE.md` for slide discussion points, recording-specific footage timestamps and claim limitations. Supporting CSVs include `prediction_metrics.csv`, `turn_group_metrics.csv`, `flight_metrics.csv`, `risk_timeline.csv`, `envelope_extents.csv` and `video_cues.csv`; the `risk_analysis/` subfolder retains the complete existing risk report. `artifact_manifest.json` hashes artifacts generated during that run. Source/input hashes, Git revision/dirty status and software versions are retained in the summary. Local native GUI screenshots can be collected separately; they are not manufactured from plot data.
+
+Use `--risk-settings simulation/replay/risk_view.json` to specify envelope settings, `--turn-threshold-deg-s 3` for the descriptive low/high turning proxy, or `--prediction-only` to skip the pair-risk stage. Horizontal signed errors and turn groups omit undefined course below the predictor speed floor. No missing flight/waypoint logs are inferred; unavailable metrics are explicitly listed. Optional controller logs supply presentation context only and never enter prediction. Per-vehicle prediction intervals differ from the shared pair-risk interval. The risk stage retains its explicit 2 s horizon regardless of requested prediction-plot horizons. Forecast-window counts are overlapping observations, not independent conflicts or collision events. No held-out performance or calibrated warning claim follows from these descriptive figures.
+
 The default selects the latest completed race and exports one top-down error map per horizon (0.5/1/1.5/2 seconds), comparing CV/CA/CT/**IMM** in four columns and the two vehicles in rows. Colour represents the 3D position-error norm at the forecast target time, placed at the observed forecast-issue location. Green means smaller error and red larger error, without assigning a safety or accuracy pass/fail threshold. One shared scale spans every model, vehicle and horizon; its default maximum is the pooled 99th percentile. Larger errors saturate visually but remain intact in statistics and time plots. Use a fixed `--color-max-m` when comparing separate recordings. Grey background is recorded lap context; unscored portions do not imply zero error.
+
+For the simplified **Vehicle 1 / 2-second presentation subset**, replot an existing full pack without rerunning predictors:
+
+```bash
+/usr/bin/python3 scripts/plot_vehicle1_presentation.py \
+  --input ~/.ros/airspeeder/presentation_evidence_my_run \
+  --output ~/.ros/airspeeder/presentation_vehicle1_2s
+```
+
+The separate script exports seven figures in PNG/PDF/SVG and an `index.html` gallery. `accuracy_at_2s` replaces the multi-horizon curves with RMSE/P95 bars. Forecast examples show only 2-second endpoints, selected by motion rather than error. CT envelope snapshots display Vehicle 1 only, retaining the original pair context and shaping settings (not changing those allowances to 2 seconds). `analysis_summary.json` records selection, numerical results and input hashes. Original plots and prediction settings are unchanged. The source pack and its recorded Vehicle 1 `positions.csv` must remain available.
 
 The dashboard now offers **Envelope → Directional motion / Symmetric baseline**, independently of the CV/CA/CT predictor selector. Defaults in `simulation/replay/risk_view.json` select the directional model with `forward_time_s=0.5` and `rear_time_s=0.1`. The original symmetric relative-velocity envelope and explicit CV CPA/TCPA remain available. IMM remains an offline-analysis model.
 
